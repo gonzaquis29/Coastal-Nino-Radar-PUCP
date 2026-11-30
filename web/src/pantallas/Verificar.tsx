@@ -10,6 +10,7 @@ import { magnitudDelMensaje, Resultado } from "../componentes/Resultado";
 import { useConsulta, useZona } from "../ganchos";
 import { registrar } from "../registro/registro";
 import { hoy, llenar, T } from "../textos";
+import { Proposito } from "../componentes/Proposito";
 
 // Sin `field-sizing: content` (Firefox y Safari), el cuadro crece con el texto hasta el máximo del CSS (sección 15)
 function crecer(el: HTMLTextAreaElement) {
@@ -33,11 +34,28 @@ function textoDelEnlace(): string {
   }
 }
 
+// lo escrito y su resultado sobreviven al cambiar de pestaña (solo en memoria: nada se guarda en el equipo)
+let memoria: { texto: string; fecha: string; datos: R; pedido: { texto: string; zona: Macroregion; fecha: string } } | null = null;
+
+const EJEMPLOS = [
+  [T.verificar.ejemplo_a, T.verificar.ejemplo_a_texto],
+  [T.verificar.ejemplo_b, T.verificar.ejemplo_b_texto],
+  [T.verificar.ejemplo_c, T.verificar.ejemplo_c_texto],
+];
+const PUEDE = [
+  ["coincide", "✓", T.verificar.puede_coincide, T.verificar.puede_coincide_texto],
+  ["revisar", "!", T.verificar.puede_revisar, T.verificar.puede_revisar_texto],
+  ["no_coincide", "✕", T.verificar.puede_no, T.verificar.puede_no_texto],
+  ["neutro", "–", T.verificar.puede_sin, T.verificar.puede_sin_texto],
+];
+
 export default function Verificar() {
   const [zona, setZona] = useZona();
-  const [texto, setTexto] = useState(textoDelEnlace);
-  const [fecha, setFecha] = useState(hoy);
-  const [otraFecha, setOtraFecha] = useState(false);
+  const [previa] = useState(() => (textoDelEnlace() ? null : memoria));
+  const [texto, setTexto] = useState(() => textoDelEnlace() || previa?.texto || "");
+  const [fecha, setFecha] = useState(() => previa?.fecha ?? hoy());
+  const [otraFecha, setOtraFecha] = useState(() => !!previa && previa.fecha !== hoy());
+  const [faltaZona, setFaltaZona] = useState(false);
   const [vacio, setVacio] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const titulo = useRef<HTMLHeadingElement>(null);
@@ -53,7 +71,31 @@ export default function Verificar() {
   const interesConsulta = useConsulta(
     (s, t: string, z: Macroregion, f: string, i: Interes) => api.verificar({ texto: t, macroregion: z, fecha: f, interes: i }, s),
   );
-  const pedido = useRef<{ texto: string; zona: Macroregion; fecha: string } | null>(null);
+  const pedido = useRef<{ texto: string; zona: Macroregion; fecha: string } | null>(previa?.pedido ?? null);
+
+  const { setDatos } = resultado;
+  useEffect(() => {
+    if (previa) setDatos(previa.datos);
+    // solo al volver a la pantalla
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (resultado.datos && pedido.current) memoria = { texto, fecha, datos: resultado.datos, pedido: pedido.current };
+  }, [resultado.datos, texto, fecha]);
+
+  /** Un resultado solo vale para el texto, la zona y la fecha con que se pidió. */
+  const olvidar = () => {
+    resultado.reiniciar();
+    interesConsulta.reiniciar();
+    pedido.current = null;
+    memoria = null;
+    setCopiado(false);
+  };
+  const cambiarZona = (z: Macroregion) => {
+    if (z !== zona) olvidar();
+    setFaltaZona(false);
+    setZona(z);
+  };
 
   const { ejecutar: pedirEstado } = estado;
   useEffect(() => {
@@ -65,11 +107,14 @@ export default function Verificar() {
       e?.preventDefault();
       const t = texto.trim();
       if (!t) {
+        resultado.reiniciar();
+        memoria = null;
         setVacio(true);
         cuadro.current?.focus();
         return;
       }
       if (!zona) {
+        setFaltaZona(true);
         zonaRef.current?.querySelector("button")?.focus();
         return;
       }
@@ -86,7 +131,10 @@ export default function Verificar() {
         macroregion: zona,
         palabras: r.palabras,
       });
-      requestAnimationFrame(() => titulo.current?.focus());
+      requestAnimationFrame(() => {
+        titulo.current?.scrollIntoView?.({ block: "start" }); // el resultado queda a la vista, no bajo el borde
+        titulo.current?.focus({ preventScroll: true });
+      });
     },
     [texto, zona, fecha, resultado],
   );
@@ -129,151 +177,195 @@ export default function Verificar() {
   }, [resultado.datos]);
 
   const r = resultado.datos;
+  const fueraDeTema = r?.tipo === "fuera_de_tema";
   return (
-    <div className="hoy">
-      <div className="hoy__zona">
-      {zona ? (
-        <PanelZona estado={estado.datos} zona={zona} cambiarZona={setZona} magnitudMensaje={magnitudDelMensaje(r)} />
-      ) : (
-        <div className="elegir-zona" ref={zonaRef} role="group" aria-labelledby="titulo-zona">
-          <h1 id="titulo-zona" className="zona__estado">{T.verificar.elige_zona}</h1>
-          <p>{T.verificar.elige_zona_ayuda}</p>
-          <div className="chips">
-            {ZONAS.map(([id, nombre]) => (
-              <button key={id} type="button" className="chip" aria-pressed={false} onClick={() => setZona(id)}>
-                {nombre}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-      {estado.error && <AvisoError tipo={estado.error} reintentar={() => zona && pedirEstado(zona, fecha || hoy())} />}
-      </div>
-
-      <div className="hoy__mensaje">
-      <form className="cuadro" onSubmit={verificar} noValidate aria-labelledby="titulo-mensaje">
-        <h2 id="titulo-mensaje" className="cuadro__titulo">
-          {T.verificar.mensaje_titulo}
-        </h2>
-        <p className="cuadro__bajada">{T.verificar.mensaje_ayuda}</p>
-        <label htmlFor="texto" className="solo-lectores">
-          {T.verificar.cuadro}
-        </label>
-        <textarea
-          id="texto"
-          ref={cuadro}
-          value={texto}
-          maxLength={LARGO_MAXIMO}
-          rows={3}
-          placeholder={T.verificar.cuadro}
-          aria-describedby={idAyuda}
-          aria-invalid={vacio || undefined}
-          onChange={(e) => {
-            setTexto(e.target.value);
-            if (vacio) setVacio(false);
-            crecer(e.target);
-          }}
-        />
-        <p id={idAyuda} className={vacio ? "cuadro__ayuda cuadro__ayuda--error" : "cuadro__ayuda"}>
-          {vacio ? T.verificar.vacio : T.verificar.cuadro_ayuda}
-        </p>
-        <div className="cuadro__acciones">
-          <button type="submit" className="boton boton--grande" disabled={resultado.cargando}>
-            {resultado.cargando ? T.verificar.verificando : T.verificar.boton}
-          </button>
-          {otraFecha ? (
-            <div className="cuadro__fecha">
-              <label htmlFor={idFecha} className="campo__etiqueta">
-                {T.verificar.fecha}
-              </label>
-              <input
-                id={idFecha}
-                type="date"
-                value={fecha}
-                min="2024-01-01"
-                max={hoy()}
-                onChange={(e) => setFecha(e.target.value)}
-              />
-              <button
-                type="button"
-                className="enlace-boton"
-                onClick={() => {
-                  setFecha(hoy());
-                  setOtraFecha(false);
-                }}
-              >
-                {T.verificar.fecha_hoy}
-              </button>
+    <div className="pantalla">
+      <Proposito seccion="verificar" />
+      <div className="revisar">
+        <div className="revisar__principal">
+          <form className="cuadro" onSubmit={verificar} noValidate aria-labelledby="titulo-mensaje">
+            <div className="paso" ref={zonaRef} role="group" aria-labelledby="titulo-paso-zona">
+              <h2 id="titulo-paso-zona" className="paso__titulo">{T.verificar.paso_zona}</h2>
+              <div className="segmentos">
+                {ZONAS.map(([id, nombre]) => (
+                  <button key={id} type="button" aria-pressed={zona === id} onClick={() => cambiarZona(id)}>
+                    {nombre}
+                  </button>
+                ))}
+              </div>
+              {faltaZona && <p className="cuadro__ayuda cuadro__ayuda--error" role="alert">{T.verificar.falta_zona}</p>}
             </div>
-          ) : (
-            <button type="button" className="enlace-boton" onClick={() => setOtraFecha(true)}>
-              {T.verificar.otra_fecha}
-            </button>
-          )}
-        </div>
-      </form>
-
-      {resultado.error && <AvisoError tipo={resultado.error} reintentar={() => verificar()} />}
-
-      {r && (
-        <div className={resultado.cargando ? "respuesta atenuado" : "respuesta"}>
-          <Resultado r={r} ref={titulo} />
-
-          {r.oficial_cercano && (
-            <section className="bloque" aria-labelledby="titulo-oficial">
-              <h2 id="titulo-oficial">{T.verificar.oficial_titulo}</h2>
-              <p className="bloque__ayuda">{T.verificar.oficial_ayuda}</p>
-              <Cita texto={r.oficial_cercano.texto} comunicado={r.oficial_cercano.comunicado} />
-            </section>
-          )}
-
-          <QueHacer q={r.que_hacer} cambiarInteres={cambiarInteres} cargando={interesConsulta.cargando} />
-
-          <div className="compartir">
-            <button type="button" className="boton boton--grande compartir__boton" onClick={compartir}>
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path
-                  d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-              {T.verificar.compartir}
-            </button>
-            <button
-              type="button"
-              className="boton boton--sutil"
-              onClick={() => {
-                resultado.reiniciar();
-                setTexto("");
-                pedido.current = null;
-                if (window.location.hash) window.history.replaceState({}, "", window.location.pathname);
-                cuadro.current?.focus();
-              }}
-            >
-              {T.verificar.nueva}
-            </button>
-            {copiado && (
-              <p className="compartir__copiado" role="status">
-                {T.verificar.copiado}
+            <div className="paso">
+              <h2 id="titulo-mensaje" className="paso__titulo">{T.verificar.paso_mensaje}</h2>
+              <label htmlFor="texto" className="solo-lectores">
+                {T.verificar.cuadro}
+              </label>
+              <textarea
+                id="texto"
+                ref={cuadro}
+                value={texto}
+                maxLength={LARGO_MAXIMO}
+                rows={3}
+                placeholder={T.verificar.cuadro}
+                aria-describedby={idAyuda}
+                aria-invalid={vacio || undefined}
+                onChange={(e) => {
+                  setTexto(e.target.value);
+                  if (vacio) setVacio(false);
+                  if (resultado.datos || resultado.cargando) olvidar();
+                  crecer(e.target);
+                }}
+              />
+              <p id={idAyuda} className={vacio ? "cuadro__ayuda cuadro__ayuda--error" : "cuadro__ayuda"}>
+                {vacio ? T.verificar.vacio : T.verificar.cuadro_ayuda}
               </p>
+              <div className="cuadro__acciones">
+                <button type="submit" className="boton boton--grande" disabled={resultado.cargando}>
+                  {resultado.cargando ? T.verificar.verificando : T.verificar.boton}
+                </button>
+                {otraFecha ? (
+                  <div className="cuadro__fecha">
+                    <label htmlFor={idFecha} className="campo__etiqueta">
+                      {T.verificar.fecha}
+                    </label>
+                    <input
+                      id={idFecha}
+                      type="date"
+                      value={fecha}
+                      min="2024-01-01"
+                      max={hoy()}
+                      onChange={(e) => {
+                        olvidar();
+                        setFecha(e.target.value);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="enlace-boton"
+                      onClick={() => {
+                        olvidar();
+                        setFecha(hoy());
+                        setOtraFecha(false);
+                      }}
+                    >
+                      {T.verificar.fecha_hoy}
+                    </button>
+                  </div>
+                ) : (
+                  <button type="button" className="enlace-boton" onClick={() => setOtraFecha(true)}>
+                    {T.verificar.otra_fecha}
+                  </button>
+                )}
+              </div>
+              <div className="ejemplos-mensaje" role="group" aria-label={T.verificar.ejemplos}>
+                <span aria-hidden="true">{T.verificar.ejemplos}</span>
+                {EJEMPLOS.map(([nombre, ejemplo]) => (
+                  <button
+                    key={nombre}
+                    type="button"
+                    className="chip"
+                    onClick={() => {
+                      olvidar();
+                      setVacio(false);
+                      setTexto(ejemplo);
+                      cuadro.current?.focus();
+                    }}
+                  >
+                    {nombre}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </form>
+
+          {resultado.error && <AvisoError tipo={resultado.error} reintentar={() => verificar()} />}
+
+          <div className="paso">
+            <h2 className="paso__titulo">{T.verificar.paso_resultado}</h2>
+            {!r && (
+              <div className="espera">
+                <p role="status">{resultado.cargando ? T.verificar.verificando : T.verificar.espera}</p>
+                <ul>
+                  {PUEDE.map(([nivel, icono, nombre, explicacion]) => (
+                    <li key={nivel}>
+                      <span className={`icono-estado icono-estado--chico icono-estado--${nivel}`} aria-hidden="true">{icono}</span>
+                      <b>{nombre}</b>
+                      <span>{explicacion}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {r && (
+              <div className={resultado.cargando ? "respuesta atenuado" : "respuesta"}>
+                <Resultado r={r} ref={titulo} />
+
+                {r.oficial_cercano && (
+                  <section className="bloque" aria-labelledby="titulo-oficial">
+                    <h2 id="titulo-oficial">{T.verificar.oficial_titulo}</h2>
+                    <p className="bloque__ayuda">{T.verificar.oficial_ayuda}</p>
+                    <Cita texto={r.oficial_cercano.texto} comunicado={r.oficial_cercano.comunicado} />
+                  </section>
+                )}
+
+                {!fueraDeTema && <QueHacer q={r.que_hacer} cambiarInteres={cambiarInteres} cargando={interesConsulta.cargando} />}
+
+                <div className="compartir">
+                  {!fueraDeTema && (
+                    <button type="button" className="boton boton--grande compartir__boton" onClick={compartir}>
+                      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path
+                          d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                      {T.verificar.compartir}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="boton boton--sutil"
+                    onClick={() => {
+                      olvidar();
+                      setTexto("");
+                      if (window.location.hash) window.history.replaceState({}, "", window.location.pathname);
+                      cuadro.current?.focus();
+                    }}
+                  >
+                    {T.verificar.nueva}
+                  </button>
+                  {copiado && (
+                    <p className="compartir__copiado" role="status">
+                      {T.verificar.copiado}
+                    </p>
+                  )}
+                </div>
+              </div>
             )}
           </div>
         </div>
-      )}
+
+        <aside className="revisar__oficial" aria-label={T.verificar.oficial_hoy}>
+          <h2 className="paso__titulo">{T.verificar.oficial_hoy}</h2>
+          {zona ? (
+            <>
+              <PanelZona estado={estado.datos} zona={zona} cambiarZona={cambiarZona} magnitudMensaje={magnitudDelMensaje(r)} />
+              {estado.error && <AvisoError tipo={estado.error} reintentar={() => pedirEstado(zona, fecha || hoy())} />}
+              <AvisosZona estado={estado.datos} />
+              <p className="hoy__mapa">
+                <Enlace href="/mapa" className="boton boton--sutil">{T.mapa.enlace_hoy}</Enlace>
+                <small>{T.mapa.enlace_hoy_ayuda}</small>
+              </p>
+            </>
+          ) : (
+            <p className="revisar__nada">{T.verificar.oficial_sin_zona}</p>
+          )}
+        </aside>
       </div>
-      {zona && (
-        <div className="hoy__avisos">
-          <AvisosZona estado={estado.datos} />
-          <p className="hoy__mapa">
-            <Enlace href="/mapa" className="boton boton--sutil">{T.mapa.enlace_hoy}</Enlace>
-            <small>{T.mapa.enlace_hoy_ayuda}</small>
-          </p>
-        </div>
-      )}
     </div>
   );
 }

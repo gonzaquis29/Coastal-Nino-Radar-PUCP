@@ -3,10 +3,13 @@ import { api } from "../api/cliente";
 import { AvisoError } from "../componentes/Aviso";
 import { useConsulta } from "../ganchos";
 import { llenar, numero, T } from "../textos";
+import { Proposito } from "../componentes/Proposito";
+import { PartesEstudio } from "../componentes/PartesEstudio";
 import "../estilos/panorama.css";
 
 const PANTALLAS: Record<string, string> = {
   verificar: T.comun.nav_verificar,
+  mapa: T.comun.nav_mapa,
   preguntar: T.comun.nav_preguntar,
   panorama: T.comun.nav_panorama,
   metodologia: T.comun.nav_metodologia,
@@ -23,16 +26,15 @@ export default function Metodologia() {
   const maximo = Math.max(1, ...(d?.uso.embudo.map((e) => e.sesiones) ?? [1]));
   return (
     <div className="metodologia envoltura-ancha">
-      <header className="panorama__cabeza">
-        <h1>{T.metodologia.titulo}</h1>
-        <p>{T.metodologia.intro}</p>
-      </header>
+      <Proposito seccion="metodo" />
+      <PartesEstudio actual="metodologia" />
       {m.error && <AvisoError tipo={m.error} reintentar={() => ejecutar()} />}
       {!d && !m.error && <p className="cargando">{T.comun.cargando}</p>}
       {d && (
         <div className="metodologia__cuerpo">
           <section aria-labelledby="titulo-validacion">
             <h2 id="titulo-validacion">{T.metodologia.validacion}</h2>
+            {d.tarjetas.length === 0 && <p className="mensaje">{T.metodologia.sin_validacion}</p>}
             <ul className="validacion">
               {d.tarjetas.map((t) => (
                 <li key={t.titulo} className={t.pasa ? "pasa" : "no-pasa"}>

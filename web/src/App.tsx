@@ -114,7 +114,7 @@ export default function App() {
           </Enlace>
           <nav className="nav" aria-label={T.comun.nav_principal}>
             {nav.map(([ruta, id, texto]) => (
-              <Enlace key={id} href={ruta} aria-current={pantalla === id ? "page" : undefined}>
+              <Enlace key={id} href={ruta} aria-current={pantalla === id || (id === "panorama" && pantalla === "metodologia") ? "page" : undefined}>
                 {texto}
               </Enlace>
             ))}

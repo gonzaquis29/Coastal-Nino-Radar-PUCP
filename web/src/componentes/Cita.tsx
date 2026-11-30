@@ -23,7 +23,7 @@ export function Cita({ texto, comunicado, fuente, url, etiqueta, alAbrir }: Prop
   return (
     <blockquote className="cita">
       {etiqueta && <span className="cita__etiqueta">{etiqueta}</span>}
-      <p>{texto.replace(VINETA, "")}</p>
+      <p>{texto.trim().replace(VINETA, "")}</p>
       {(nombre || destino) && (
         <footer>
           {nombre && (

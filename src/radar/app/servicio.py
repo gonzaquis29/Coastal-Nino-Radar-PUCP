@@ -470,7 +470,8 @@ class Panorama:
         for f in self._filtrar(filas, desde, hasta, macroregion):
             cuenta[f["fecha"][:7]][f["categoria"]] += 1
         nombres = [*tx.INTERESES.values(), "Otros temas"]
-        return {"categorias": nombres, "hasta": max(f["fecha"] for f in filas),  # los tópicos son del 7-nov
+        hasta_datos = max((f["fecha"] for f in filas), default="")  # los tópicos son del 7-nov
+        return {"categorias": nombres, "hasta": hasta_datos,
                 "meses": [{"mes": m, **{c: cuenta[m][c] for c in nombres}} for m in sorted(cuenta)]}  # fmt: skip
 
     def citas(self):
@@ -521,6 +522,8 @@ class Panorama:
 
     def hallazgos(self):
         reaccion = self.reaccion()["comunicados"]
+        if not reaccion or not any(n["color"] not in (None, "sin_afirmaciones") for n in self.notas):
+            return []  # sin los datos del estudio en este equipo no hay hallazgos que mostrar
         suben = sum(f["veces"] > 1 for f in reaccion)
         mediana = statistics.median(f["veces"] for f in reaccion) - 1
         con_color = [n for n in self.notas if n["color"] is not None]

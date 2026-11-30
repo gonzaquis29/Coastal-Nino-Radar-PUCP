@@ -185,6 +185,28 @@ INTERFAZ = {
         "marca_enfen": "Prevista por el ENFEN",
         "marca_texto": "Tu mensaje",
         "mensaje_titulo": "¿Te llegó un mensaje?",
+        "paso_zona": "1. ¿Dónde estás?",
+        "paso_mensaje": "2. Pega el mensaje",
+        "paso_resultado": "3. El resultado",
+        "falta_zona": "Primero elige tu zona.",
+        "ejemplos": "O prueba con un ejemplo:",
+        "ejemplo_a": "Mismo dato",
+        "ejemplo_a_texto": "El ENFEN prevé que El Niño costero tenga una magnitud extraordinaria en la costa norte.",
+        "ejemplo_b": "Dato distinto",
+        "ejemplo_b_texto": "El Niño costero será débil este verano en la costa norte.",
+        "ejemplo_c": "Sin datos",
+        "ejemplo_c_texto": "Dicen que el mar está caliente y habrá lluvias fuertes en Piura.",
+        "espera": "Aquí verás cómo se compara tu mensaje. Puede salir así:",
+        "puede_coincide": "Coincide",
+        "puede_coincide_texto": "Sus datos son los del comunicado vigente.",
+        "puede_revisar": "Para revisar",
+        "puede_revisar_texto": "Usa un dato anterior o algo que el ENFEN no dice.",
+        "puede_no": "No coincide",
+        "puede_no_texto": "Dice algo distinto al comunicado.",
+        "puede_sin": "Sin datos que comparar",
+        "puede_sin_texto": "Te mostramos la parte oficial más parecida.",
+        "oficial_hoy": "Lo oficial hoy",
+        "oficial_sin_zona": "Elige tu zona para ver lo que dice hoy el ENFEN.",
         "mensaje_ayuda": "Pégalo y lo comparamos con lo último que dijo el ENFEN.",
         "tu_mensaje": "Tu mensaje",
         "elige_zona": "¿En qué zona estás?",
@@ -443,12 +465,39 @@ INTERFAZ = {
         ),
         "entendido": "Entendido",
     },
+    "proposito": {
+        "verificar_titulo": "Revisar un mensaje",
+        "verificar_para": (
+            "¿Te llegó un mensaje o un titular sobre El Niño? Pégalo aquí y lo comparamos con el último "
+            "comunicado del ENFEN para tu zona."
+        ),
+        "verificar_limite": "No juzgamos tu mensaje. Te mostramos qué tan cerca está de lo oficial.",
+        "preguntar_titulo": "Preguntar",
+        "preguntar_para": (
+            "Haz una pregunta sobre El Niño costero y te respondemos con lo que dicen los comunicados del ENFEN."
+        ),
+        "preguntar_limite": "Solo responde sobre El Niño, el mar y el clima, y solo con textos oficiales.",
+        "estudio_titulo": "El estudio",
+        "estudio_para": (
+            "Cómo hablaron de El Niño en 2026 cuatro medios y YouTube, comparado con lo que dijo el ENFEN. "
+            "Es el análisis de datos del proyecto."
+        ),
+        "estudio_limite": "Mide qué tan cerca estuvo cada medio de lo oficial. No acusa a nadie de mentir.",
+        "metodo_titulo": "Cómo lo hicimos",
+        "metodo_para": (
+            "De dónde salen los datos y cómo comprobamos cada parte de la app, con reglas fijadas antes de ver los "
+            "resultados."
+        ),
+        "metodo_limite": "Todo se compara con fuentes oficiales. No marcamos datos a mano.",
+    },
     "preguntar": {
         "titulo": "Pregunta sobre El Niño costero",
         "cuadro": "Escribe tu pregunta",
+        "zona_respuestas": "Respuestas para",
         "boton": "Preguntar",
         "pensando": "Buscando en los comunicados…",
         "ejemplos": "Puedes empezar por una de estas:",
+        "recientes": "Tus preguntas",
         "ejemplo_1": "¿Hay alerta en Lima?",
         "ejemplo_2": "¿Qué dice el ENFEN sobre la pesca?",
         "ejemplo_3": "¿Qué magnitud se espera en la costa norte?",
@@ -466,6 +515,14 @@ INTERFAZ = {
         "titulo": "Cómo se habló de El Niño en 2026",
         "intro": "Lo que publicaron cuatro medios y YouTube, frente a lo que dijo el ENFEN.",
         "hallazgos": "Lo principal",
+        "partes": "Partes del estudio",
+        "parte_resultados": "Resultados",
+        "vacio_titulo": "El estudio no tiene datos en este equipo",
+        "vacio_texto": (
+            "Los gráficos salen de las notas y los videos que juntó el equipo. Esos archivos no están en esta "
+            "computadora y por eso no mostramos cifras."
+        ),
+        "vacio_veras": "Con los datos, aquí se responde:",
         "filtros": "Filtros",
         "desde": "Desde",
         "hasta": "Hasta",
@@ -534,6 +591,7 @@ INTERFAZ = {
         "titulo": "Cómo lo hicimos",
         "intro": "Cada parte se validó con un criterio fijado antes de ver los resultados, sin etiquetar datos a mano.",
         "validacion": "Cómo lo validamos",
+        "sin_validacion": "Los resultados de las pruebas no están en este equipo.",
         "pasa": "Pasa",
         "no_pasa": "No pasa",
         "pasan": "{pasan} de {total} criterios",
@@ -553,7 +611,7 @@ INTERFAZ = {
 }
 
 # Las pantallas del ciudadano: U2 y U6 se miden también sobre sus textos
-PANTALLAS_DEL_CIUDADANO = ("comun", "glosario", "verificar", "mapa", "zona", "preguntar")
+PANTALLAS_DEL_CIUDADANO = ("comun", "glosario", "verificar", "mapa", "zona", "proposito", "preguntar")
 # Las ayudas que se leen como frase (U3); las etiquetas cortas no tienen sentido para INFLESZ
 AYUDAS = (("verificar", "elige_zona_ayuda"), ("verificar", "cuadro_ayuda"), ("verificar", "oficial_ayuda"),
           ("verificar", "sin_que_hacer"), ("verificar", "copiado"), ("preguntar", "entendido_ayuda"),
@@ -561,7 +619,10 @@ AYUDAS = (("verificar", "elige_zona_ayuda"), ("verificar", "cuadro_ayuda"), ("ve
           ("glosario", "enfen"), ("glosario", "senamhi"), ("glosario", "nino"), ("glosario", "magnitud"),
           ("glosario", "estados"), ("mapa", "ayuda"), ("mapa", "pie"), ("mapa", "fuentes_nivel"),
           ("mapa", "sin_datos"), ("mapa", "enlace_hoy_ayuda"), ("zona", "guia_intro"), ("zona", "guia_cifras"),
-          ("zona", "guia_uso"), ("zona", "guia_limite"), ("zona", "sin_consejos"))  # fmt: skip
+          ("zona", "guia_uso"), ("zona", "guia_limite"), ("zona", "sin_consejos"), ("proposito", "verificar_para"),
+          ("proposito", "verificar_limite"), ("proposito", "preguntar_para"), ("proposito", "preguntar_limite"),
+          ("proposito", "estudio_para"), ("proposito", "estudio_limite"), ("proposito", "metodo_para"),
+          ("proposito", "metodo_limite"))  # fmt: skip
 
 
 def textos_de_la_interfaz():

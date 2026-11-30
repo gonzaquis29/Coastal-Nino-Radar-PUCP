@@ -10,6 +10,9 @@ import { GraficoTemas } from "../graficos/Temas";
 import { GraficoYoutube } from "../graficos/Youtube";
 import { registrar } from "../registro/registro";
 import { hoy, T } from "../textos";
+import { Enlace } from "../App";
+import { PartesEstudio } from "../componentes/PartesEstudio";
+import { Proposito } from "../componentes/Proposito";
 import "../estilos/panorama.css";
 
 const CON_FILTRO: Seccion[] = ["linea", "magnitudes", "temas", "youtube"];
@@ -70,18 +73,45 @@ export default function Panorama() {
   };
 
   const hay = (s: Seccion) => cargando.has(s);
+  // sin las notas ni los videos del equipo, los gráficos saldrían vacíos: se explica en su lugar
+  const sinDatos =
+    datos.linea?.semanas.length === 0 && datos.citas?.medios.length === 0 && datos.reaccion?.comunicados.length === 0 &&
+    !filtros.desde && !filtros.hasta && !filtros.macroregion;
+  if (sinDatos) {
+    const preguntas = [T.panorama.a_titulo, T.panorama.b_titulo, T.panorama.c_titulo, T.panorama.d_titulo, T.panorama.e_titulo, T.panorama.f_titulo];
+    return (
+      <div className="pantalla">
+        <Proposito seccion="estudio" />
+        <PartesEstudio actual="panorama" />
+        <section className="vacio" aria-labelledby="titulo-vacio">
+          <h2 id="titulo-vacio">{T.panorama.vacio_titulo}</h2>
+          <p>{T.panorama.vacio_texto}</p>
+          <p className="vacio__veras">{T.panorama.vacio_veras}</p>
+          <ul>
+            {preguntas.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <div className="vacio__acciones">
+            <Enlace href="/mapa" className="boton">{T.comun.nav_mapa}</Enlace>
+            <Enlace href="/" className="boton boton--sutil">{T.comun.nav_verificar}</Enlace>
+          </div>
+        </section>
+      </div>
+    );
+  }
   return (
     <div className="panorama">
-      <header className="panorama__cabeza envoltura-ancha">
-        <h1>{T.panorama.titulo}</h1>
-        <p>{T.panorama.intro}</p>
-      </header>
+      <div className="envoltura-ancha">
+        <Proposito seccion="estudio" />
+        <PartesEstudio actual="panorama" />
+      </div>
 
       <section className="hallazgos envoltura-ancha" aria-labelledby="titulo-hallazgos">
         <h2 id="titulo-hallazgos" className="solo-lectores">
           {T.panorama.hallazgos}
         </h2>
-        {datos.hallazgos ? datos.hallazgos.map((h) => <Tarjeta key={h.id} h={h} />) : <p className="cargando">{T.comun.cargando}</p>}
+        {datos.hallazgos ? datos.hallazgos.map((h) => <Tarjeta key={h.id} h={h} />) : !error && <p className="cargando">{T.comun.cargando}</p>}
       </section>
 
       <BarraFiltros filtros={filtros} aplicar={aplicar} />

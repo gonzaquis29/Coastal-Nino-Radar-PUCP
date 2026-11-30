@@ -45,10 +45,10 @@ export function PanelZona({ estado, zona, cambiarZona, magnitudMensaje }: Props)
           </button>
           {estado && <span> · {llenar(T.verificar.hoy, { fecha: fechaCorta(estado.fecha) })}</span>}
         </p>
-        <h1 id="titulo-zona" className="zona__estado">
+        <h2 id="titulo-zona" className="zona__estado">
           {c ? c.estado : estado ? T.verificar.sin_comunicado : <span className="esqueleto" aria-hidden="true" />}
           {!c && !estado && <span className="solo-lectores">{T.comun.cargando}</span>}
-        </h1>
+        </h2>
       </div>
 
       {eligiendo && (
