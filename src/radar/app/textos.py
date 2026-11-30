@@ -242,6 +242,13 @@ INTERFAZ = {
     },
     "mapa": {
         "titulo": "Mapa de avisos",
+        "situacion": "Situación",
+        "peru": "Perú",
+        "distritos_de": "de {total} distritos con aviso",
+        "sin_nivel_dia": "Sin avisos del tiempo",
+        "magnitud_prevista": "Magnitud prevista",
+        "en_mapa": "Ver en el mapa",
+        "cronograma": "Cronograma",
         "buscar": "Busca tu distrito o departamento",
         "sin_lugar": "No encontramos ese lugar",
         "departamento": "Departamento",
@@ -267,7 +274,6 @@ INTERFAZ = {
         "ver_senamhi": "Senamhi, aviso {numero}",
         "leer": "Leer el texto oficial",
         "todo_peru": "Ver todo el Perú",
-        "relieve": "Relieve",
         "nivel_hoy": "Nivel {nivel} hoy",
         "sin_nivel": "Sin avisos del tiempo hoy",
         "en_distrito": "En tu distrito: {peligros}.",
@@ -310,7 +316,7 @@ INTERFAZ = {
         "ultima": "Última descarga: {fecha}. {n} registros.",
         "fallo": "Falló el intento del {fecha}. Se muestra el último dato.",
         "fuentes_nivel": "El nivel de tu distrito sale de un punto de referencia. En un distrito grande puede variar.",
-        "fuentes_fondo": "La foto del satélite es de 2016. Solo es el fondo: no muestra lo que pasa hoy.",
+        "fuentes_limites": "Límites: IGN y OCHA, por geoBoundaries (CC BY 3.0 IGO).",
         "fuentes_peligro": "El peligro de cada aviso se asigna con palabras de su título.",
         "pie": "Reúne lo que publican las fuentes. No predice ni reemplaza los avisos oficiales.",
         "sin_datos": "El mapa todavía no tiene datos. Hay que descargarlos en este equipo.",
@@ -434,7 +440,7 @@ AYUDAS = (("verificar", "elige_zona_ayuda"), ("verificar", "cuadro_ayuda"), ("ve
           ("comun", "sin_conexion"), ("comun", "arrancando"), ("verificar", "mensaje_ayuda"),
           ("glosario", "enfen"), ("glosario", "senamhi"), ("glosario", "nino"), ("glosario", "magnitud"),
           ("glosario", "estados"), ("mapa", "ayuda"), ("mapa", "pie"), ("mapa", "fuentes_nivel"),
-          ("mapa", "fuentes_fondo"), ("mapa", "sin_datos"), ("mapa", "enlace_hoy_ayuda"))  # fmt: skip
+          ("mapa", "sin_datos"), ("mapa", "enlace_hoy_ayuda"))  # fmt: skip
 
 
 def textos_de_la_interfaz():

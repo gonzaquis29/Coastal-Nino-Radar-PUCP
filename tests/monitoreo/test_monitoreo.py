@@ -26,6 +26,7 @@ def rasgo(nivel, coordenadas):
     [
         ("PRECIPITACIONES EN LA SIERRA", "lluvias"),
         ("INCREMENTO DE TEMPERATURA DIURNA EN LA COSTA", "calor"),
+        ("INCREMENTO DE TEMPERATURA NOCTURNA EN LA COSTA", "calor"),
         ("DESCENSO DE TEMPERATURA NOCTURNA", "frio"),
         ("Simulacro de sismo y tsunami", "sismo"),
         ("Taller de coordinación", vo.OTRO),
@@ -124,9 +125,29 @@ def test_zonas_y_nivel_por_distrito(carpeta, monkeypatch):
         assert servicio.ruta_zona(f"{clave}_2026-11-24")
 
 
+def test_avisos_de_hoy_por_macroregion(carpeta, monkeypatch):
+    ahora = dt.datetime.now(config.LIMA)
+    hoy = ahora.date().isoformat()
+    aviso = {"numero": 9, "titulo": "LLUVIAS", "peligro": "lluvias", "inicio": f"{hoy}T00:00:00",
+             "fin": f"{hoy}T23:59:59", "url": "u"}  # fmt: skip
+    zona = {"inicio": f"{hoy}T00:00:00", "fin": f"{hoy}T23:59:59", "distritos": "40"}
+    datos = {"avisos": [aviso], "zonas": {"9": {hoy: zona}}, "fuentes": {"avisos": {"ok": hoy}, "zonas": {"ok": hoy}}}
+    monkeypatch.setattr(vo, "distritos", lambda: [["PIURA", "", "", 0, 0], ["LIMA", "", "", 0, 0]])
+    assert servicio.avisos_de_hoy(hoy, "costa_norte") is None  # todavía no hay datos
+    (carpeta / "monitoreo.json").write_text(json.dumps(datos), encoding="utf-8")
+    (a,) = servicio.avisos_de_hoy(hoy, "costa_norte")
+    assert (a["numero"], a["nivel"], a["vigente"]) == (9, "rojo", True)
+    assert servicio.avisos_de_hoy(hoy, "lima") == []
+    assert servicio.avisos_de_hoy("2026-01-01", "costa_norte") is None
+    datos["fuentes"]["zonas"]["ok"] = "2026-01-01"
+    (carpeta / "monitoreo.json").write_text(json.dumps(datos), encoding="utf-8")
+    assert servicio.avisos_de_hoy(hoy, "costa_norte") is None  # el mapa no está al día
+
+
 def test_rutas_de_la_api(carpeta):
     cliente = TestClient(api.crear())  # sin el ciclo de arranque: no carga modelos
     assert cliente.get("/api/mapa").json() == {"disponible": False}
+    assert cliente.get("/mapa").headers["cache-control"] == "no-cache"
     assert cliente.get("/api/mapa/zonas/todo_2026-11-24").status_code == 404
     assert cliente.get("/api/mapa/zonas/..%2Fmonitoreo").status_code in (404, 422)
 

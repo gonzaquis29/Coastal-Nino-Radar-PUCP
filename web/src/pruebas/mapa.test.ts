@@ -1,7 +1,7 @@
 // Cálculos del mapa con datos inventados, sin MapLibre ni la API.
 import { describe, expect, it } from "vitest";
 import type { AvisoMapa, DatosMapa } from "../api/tipos";
-import { avisosDelDia, buscarLugares, consejos, cuantosDias, diaMas, frase, type Lugar, macroregionDe, nivelEn, sismoFuerte, titulo } from "../mapa/datos";
+import { avisosDelDia, buscarLugares, consejos, cuantosDias, diaMas, frase, type Lugar, macroregionDe, nivelEn, repartoNiveles, sismoFuerte, titulo } from "../mapa/datos";
 
 const aviso = (numero: number, inicio: string, fin: string, nivel: AvisoMapa["nivel"] = "rojo"): AvisoMapa => ({
   numero, peligro: "lluvias", titulo: "LLUVIAS", texto: "", nivel, emision: "2026-11-22", inicio, fin, url: "https://ejemplo",
@@ -39,6 +39,9 @@ describe("mapa", () => {
     expect(nivelEn(datos, datos.avisos[0], 0, [0, 1, 2])).toBe(4);
     expect(nivelEn(datos, datos.avisos[0], 1, [2])).toBe(0);
     expect(nivelEn(datos, datos.avisos[2], 0, [2])).toBe(0);
+  });
+  it("cuenta cada distrito una vez, en su nivel más alto", () => {
+    expect(repartoNiveles(datos, datos.avisos, 0, [0, 1, 2, 3])).toEqual({ 0: 1, 2: 1, 3: 1, 4: 1 });
   });
   it("destaca solo sismos fuertes de la última semana", () => expect(sismoFuerte(datos, datos.sismos)?.id).toBe("a"));
   it("busca sin tildes y pone primero el nombre exacto", () => {

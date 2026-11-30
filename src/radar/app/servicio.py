@@ -17,6 +17,7 @@ from radar.analitica import recomendador
 from radar.app import textos as tx
 from radar.comun import dominio
 from radar.comun.archivos import filas_csv, leer_csv
+from radar.monitoreo import servicio as monitoreo
 from radar.nlp import afirmaciones as af
 from radar.nlp import discrepancia, semaforo, temporalidad
 from radar.oficial import enfen
@@ -181,6 +182,9 @@ class Servicio:
              "inicio": a["inicio"][:16], "fin": a["fin"][:16], "url": a["url"]}
             for a in e["avisos"]
         ]  # fmt: skip
+        # el corpus se cerró el 22-nov: para hoy mandan los avisos que ya bajó el mapa, si está al día
+        frescos = monitoreo.avisos_de_hoy(fecha, macroregion)
+        avisos = avisos if frescos is None else frescos
         return {"fecha": fecha, "macroregion": macroregion, "macroregion_texto": tx.MACROREGIONES[macroregion],
                 "comunicado": self.comunicado(e["comunicado"]["id"]) if e["comunicado"] else None,
                 "avisos": avisos}  # fmt: skip

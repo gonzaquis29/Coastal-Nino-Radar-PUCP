@@ -1,0 +1,153 @@
+/* Identidad de sala de monitoreo para Hoy, Preguntar, Cómo se habló y Metodología. Solo tokens y piezas; los colores
+   de datos (P9) de tokens.css no cambian. El oscuro es el modo por defecto y el claro se puede elegir. */
+
+:root {
+  --radio: 8px;
+  --radio-chico: 6px;
+  --fuente: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display: var(--fuente);
+  --banda: #070b0f;
+  --banda-tinta: #e6edf1;
+  --banda-tinta-2: #9db0bc;
+}
+
+:root[data-theme="dark"] {
+  --plano: #0a0f14;
+  --superficie: #10171d;
+  --superficie-2: #18222a;
+  --superficie-3: #223540;
+  --tinta: #e6edf1;
+  --tinta-2: #b4c3cc;
+  --tinta-3: #9db0bc;
+  --borde: #22303a;
+  --borde-fuerte: #3d5362;
+  --acento: #6cb8dc;
+  --acento-tinta: #06141c;
+  --acento-suave: #18303d;
+  --acento-texto: #86c9e8;
+  --foco: #86c9e8;
+  --sombra: none;
+  --banda: #070b0f;
+  --medidor: #6cb8dc;
+  --medidor-fondo: #22303a;
+}
+
+body {
+  font-size: 1.02rem;
+}
+
+/* letra normal: sin mayúsculas sostenidas ni condensadas */
+.eyebrow,
+.rotulo,
+.titulo-pantalla,
+.zona__estado,
+.escalera li,
+.regla__niveles li,
+.cuadro__titulo,
+.resultado__titulo,
+.comparacion h3,
+.glosario__cabeza h2,
+.avisos__numero,
+.marca,
+.boton,
+.nav a {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-stretch: 100% !important;
+}
+
+.eyebrow,
+.comparacion h3 {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--tinta-2);
+}
+
+.zona__estado,
+.titulo-pantalla {
+  font-size: clamp(1.9rem, 4vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em !important;
+}
+
+.cuadro__titulo,
+.resultado__titulo {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.escalera li,
+.regla__niveles li {
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.escalera li.actual {
+  background: #b93434;
+  color: #fff;
+}
+
+.escalera li.actual::after {
+  display: none;
+}
+
+.cabecera {
+  border-bottom: 1px solid #22303a;
+}
+
+.cabecera__fila {
+  max-width: none;
+  min-height: 55px;
+  padding: 0 8px 0 18px;
+  gap: 0;
+}
+
+.marca {
+  font-size: 1.08rem;
+  font-weight: 600;
+}
+
+.nav {
+  gap: 2px;
+  margin-left: 28px;
+  margin-right: auto;
+}
+
+.nav a,
+.nav__glosario {
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+.cabecera .boton--sutil {
+  box-shadow: none;
+}
+
+.boton {
+  font-weight: 600;
+}
+
+.hoy {
+  max-width: 1320px;
+}
+
+.cuadro textarea {
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 8px;
+}
+
+.avisos {
+  border-top: 1px solid var(--borde);
+}
+
+@media (max-width: 767px) {
+  .nav {
+    margin: 0;
+  }
+
+  .nav__glosario {
+    margin-left: auto;
+  }
+}

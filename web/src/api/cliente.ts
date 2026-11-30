@@ -1,4 +1,5 @@
 // Cliente de la API: misma dirección que la interfaz, sin cookies, con tope de tiempo y cancelación.
+import type { Coleccion } from "../mapa/geometria";
 import type { DatosMapa, Estado, Interes, Macroregion, Metodologia, Panorama, Respuesta, Resultado, Seccion } from "./tipos";
 
 export type TipoError = "sin_conexion" | "arrancando" | "error";
@@ -61,8 +62,7 @@ export const api = {
   panorama: <S extends Seccion>(seccion: S, filtros: Filtros = {}, senal?: AbortSignal) =>
     pedir<Panorama[S]>(`/api/panorama/${seccion}${consulta({ ...filtros })}`, {}, senal),
   mapa: (senal?: AbortSignal) => pedir<DatosMapa | { disponible: false }>("/api/mapa", {}, senal),
-  zona: (clave: string, senal?: AbortSignal) =>
-    pedir<GeoJSON.FeatureCollection>(`/api/mapa/zonas/${encodeURIComponent(clave)}`, {}, senal),
+  zona: (clave: string, version: string) => pedir<Coleccion>(`/api/mapa/zonas/${encodeURIComponent(clave)}${consulta({ v: version })}`),
   metodologia: (senal?: AbortSignal) => pedir<Metodologia>("/api/metodologia", {}, senal),
 };
 

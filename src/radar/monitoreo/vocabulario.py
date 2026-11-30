@@ -11,9 +11,9 @@ PELIGROS = (
     ("sismo", r"sismo|temblor|terremoto|tsunami"),
     ("lluvias", r"lluvia|precipitaci|llovizna|hua[iy]co|inundaci|deslizamiento|movimientos? en masa|desborde"),
     ("oleaje", r"oleaje|marejada"),
-    ("calor", r"temperatura diurna|calor|radiaci[oó]n ultravioleta"),
+    ("calor", r"(?:incremento|aumento) de (?:la )?temperatura|temperatura diurna|calor|radiaci[oó]n ultravioleta"),
     ("viento", r"viento"),
-    ("frio", r"helada|friaje|descenso de (?:la )?temperatura|nevada|bajas temperaturas|temperatura nocturna"),
+    ("frio", r"helada|friaje|descenso de (?:la )?temperatura|nevada|bajas temperaturas"),
 )
 RECOMENDACION = re.compile(r"recomienda a la poblaci|se recomienda|se sugiere|exhorta|se insta", re.I)
 INTRODUCCION = re.compile(r"recomienda adoptar medidas de preparaci", re.I)

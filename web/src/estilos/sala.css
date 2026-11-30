@@ -1,0 +1,937 @@
+/* Sala de monitoreo: tres columnas y un cronograma. Siempre oscura, como una consola de operaciones. */
+
+.sala {
+  --f0: #0a0f14;
+  --f1: #10171d;
+  --f2: #18222a;
+  --linea: #22303a;
+  --t1: #e6edf1;
+  --t2: #9db0bc;
+  --azul: #6cb8dc;
+  --n2: #e3bd4f;
+  --n3: #e0843f;
+  --n4: #d94a4a;
+  --sismo: #b9a3f0;
+  color-scheme: dark;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / 292px minmax(0, 1fr) 336px;
+  grid-template-areas: "izq mapa der" "tiempo tiempo der";
+  height: calc(100dvh - 56px);
+  min-height: 620px;
+  background: var(--f0);
+  color: var(--t1);
+  font-size: 0.9rem;
+  line-height: 1.42;
+}
+
+.sala__vacio {
+  padding: 48px 16px;
+}
+
+.sala h1,
+.sala h2,
+.sala p {
+  margin: 0;
+}
+
+.sala a {
+  color: var(--azul);
+  text-decoration: none;
+}
+
+.sala a:hover {
+  text-decoration: underline;
+}
+
+.sala button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sala :focus-visible {
+  outline: 2px solid var(--azul);
+  outline-offset: 1px;
+}
+
+.sala small,
+.sala__tenue {
+  color: var(--t2);
+}
+
+.sala small {
+  font-size: 0.8rem;
+}
+
+.sala .nivel--0 {
+  background: #2b3944;
+}
+
+.sala .nivel--2 {
+  background: var(--n2);
+}
+
+.sala .nivel--3 {
+  background: var(--n3);
+}
+
+.sala .nivel--4 {
+  background: var(--n4);
+}
+
+.sala__izq,
+.sala__der {
+  background: var(--f1);
+  scrollbar-color: #33444f transparent;
+  scrollbar-width: thin;
+}
+
+/* ---------------------------------------------------------------- avisos */
+
+.sala__izq {
+  grid-area: izq;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--linea);
+}
+
+.sala__buscador {
+  position: relative;
+  padding: 14px 14px 10px;
+}
+
+.sala__buscador input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background: var(--f0);
+  color: inherit;
+  font: inherit;
+}
+
+.sala__buscador input::placeholder {
+  color: var(--t2);
+  opacity: 1;
+}
+
+.sala__buscador ul {
+  position: absolute;
+  z-index: 6;
+  top: 60px;
+  left: 14px;
+  right: -60px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background: var(--f2);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.sala__buscador li {
+  padding: 8px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sala__buscador li small {
+  display: block;
+}
+
+.sala__buscador li[aria-selected="true"],
+.sala__buscador li[role="option"]:hover {
+  background: #26353f;
+}
+
+.sala__filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 0 14px 10px;
+}
+
+.sala__filtros button {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--t2);
+}
+
+.sala__filtros button:hover {
+  background: var(--f2);
+  color: var(--t1);
+}
+
+.sala__filtros button[aria-pressed="true"] {
+  background: #223540;
+  color: #fff;
+  font-weight: 600;
+}
+
+.sala__avisos {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--linea);
+  scrollbar-color: #33444f transparent;
+  scrollbar-width: thin;
+}
+
+.sala__avisos > .sala__tenue {
+  padding: 16px;
+}
+
+.sala__aviso {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.sala__aviso--activo {
+  background: var(--f2);
+}
+
+.sala__aviso button {
+  display: flex;
+  gap: 11px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+
+.sala__aviso button:hover b {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sala__aviso b {
+  display: block;
+  font-weight: 500;
+  line-height: 1.32;
+}
+
+.sala__aviso small {
+  display: block;
+  margin-top: 3px;
+}
+
+.sala__aviso > a,
+.sala__aviso > p {
+  display: block;
+  margin: 5px 0 0 31px;
+  font-size: 0.82rem;
+}
+
+.sala__aviso > p {
+  color: #c6d2d9;
+}
+
+.sala__icono {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sala__aviso--2 .sala__icono {
+  color: var(--n2);
+}
+
+.sala__aviso--3 .sala__icono {
+  color: var(--n3);
+}
+
+.sala__aviso--4 .sala__icono {
+  color: #f06a66;
+}
+
+/* ---------------------------------------------------------------- mapa */
+
+.sala__mapa {
+  grid-area: mapa;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: #0b151d;
+}
+
+.peru {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.peru svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.peru__capa {
+  transform-origin: 0 0;
+  transition: transform 0.28s cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+.peru__reja {
+  fill: none;
+  stroke: #9db0bc;
+  stroke-opacity: 0.1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.peru__tierra {
+  fill: #c9d6dc;
+  fill-opacity: 0.12;
+}
+
+.peru__zona {
+  fill-rule: evenodd;
+  fill-opacity: 0.56;
+  pointer-events: none;
+}
+
+.peru__zona--2 {
+  fill: var(--n2);
+}
+
+.peru__zona--3 {
+  fill: var(--n3);
+}
+
+.peru__zona--4 {
+  fill: var(--n4);
+}
+
+.peru__provs {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.28;
+  stroke-width: 0.6;
+  pointer-events: none;
+}
+
+.peru__provs path,
+.peru__dep {
+  vector-effect: non-scaling-stroke;
+}
+
+.peru__dep {
+  fill: transparent;
+  stroke: #eef4f6;
+  stroke-opacity: 0.42;
+  stroke-width: 0.8;
+  cursor: pointer;
+  outline: none;
+}
+
+.peru__dep:hover {
+  fill: rgba(255, 255, 255, 0.1);
+}
+
+.sala .peru__dep:focus-visible,
+.peru__dep--elegido {
+  outline: none;
+  stroke: #fff;
+  stroke-opacity: 1;
+  stroke-width: 2;
+}
+
+.peru__marcas {
+  animation: peru-aparecer 0.15s 0.24s both;
+}
+
+@keyframes peru-aparecer {
+  from {
+    opacity: 0;
+  }
+}
+
+.peru__nombre {
+  font-size: 11.5px;
+  font-weight: 500;
+  text-anchor: middle;
+  fill: #fff;
+  paint-order: stroke;
+  stroke: rgba(8, 14, 19, 0.72);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.peru__sismo {
+  fill: var(--sismo);
+  fill-opacity: 0.22;
+  stroke: var(--sismo);
+  stroke-width: 1.6;
+}
+
+.peru__sismo--nuevo {
+  fill-opacity: 0.85;
+}
+
+.peru__punto {
+  fill: #fff;
+  fill-rule: evenodd;
+  stroke: #0a0f14;
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+.peru__pista {
+  position: absolute;
+  z-index: 3;
+  max-width: 240px;
+  padding: 8px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  background: var(--f2);
+  font-size: 0.84rem;
+  pointer-events: none;
+}
+
+.peru__pista b {
+  display: block;
+  font-weight: 600;
+}
+
+.sala__leyenda {
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  display: grid;
+  gap: 4px;
+  color: #c6d2d9;
+  font-size: 0.8rem;
+  pointer-events: none;
+}
+
+.sala__leyenda span,
+.sala__cuentas dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sala__leyenda s,
+.sala__cuentas s {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+}
+
+.sala__leyenda .sala__circulo {
+  border-radius: 50%;
+  border: 1.6px solid var(--sismo);
+}
+
+.sala__peru {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  background: var(--f1);
+}
+
+.sala__peru:hover {
+  background: var(--f2);
+}
+
+/* ---------------------------------------------------------------- situación */
+
+.sala__der {
+  grid-area: der;
+  min-height: 0;
+  overflow-y: auto;
+  border-left: 1px solid var(--linea);
+}
+
+.sala__modulo {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.sala__modulo:last-child {
+  border-bottom: 0;
+  font-size: 0.82rem;
+}
+
+.sala__modulo h1 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.sala__modulo h2 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.sala__cifra {
+  margin-top: 12px !important;
+  color: var(--t2);
+}
+
+.sala__cifra b {
+  font-size: 2.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--t1);
+  font-variant-numeric: tabular-nums;
+}
+
+.sala__reparto {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin: 10px 0;
+}
+
+.sala__reparto i:first-child {
+  border-radius: 3px 0 0 3px;
+}
+
+.sala__reparto i:last-child {
+  border-radius: 0 3px 3px 0;
+}
+
+.sala__cuentas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+}
+
+.sala__cuentas dt {
+  color: var(--t2);
+  font-size: 0.82rem;
+}
+
+.sala__cuentas dd {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sala__nivel {
+  margin-top: 12px !important;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--f2);
+}
+
+.sala__nivel b {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.sala__nivel--2 {
+  background: var(--n2);
+  color: #1a1300;
+}
+
+.sala__nivel--3 {
+  background: var(--n3);
+  color: #1c0d00;
+}
+
+.sala__nivel--4 {
+  background: #b93434;
+  color: #fff;
+}
+
+.sala__estados {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.sala__estados li {
+  padding: 6px 4px;
+  border-radius: 4px;
+  background: var(--f2);
+  color: var(--t2);
+  text-align: center;
+  font-size: 0.82rem;
+}
+
+.sala__estados [aria-current] {
+  background: #b93434;
+  color: #fff;
+  font-weight: 600;
+}
+
+.sala__estados li:nth-child(1)[aria-current] {
+  background: #2f6f57;
+}
+
+.sala__estados li:nth-child(2)[aria-current] {
+  background: var(--n2);
+  color: #1a1300;
+}
+
+.sala__magnitud {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+
+.sala__magnitud span {
+  color: var(--t2);
+}
+
+.sala__magnitud b {
+  font-weight: 600;
+}
+
+.sala__magnitud div {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 3px;
+}
+
+.sala__magnitud i {
+  height: 8px;
+  border-radius: 2px;
+  background: var(--f2);
+}
+
+.sala__magnitud .lleno:nth-child(1) {
+  background: #37647c;
+}
+
+.sala__magnitud .lleno:nth-child(2) {
+  background: #4684a3;
+}
+
+.sala__magnitud .lleno:nth-child(3) {
+  background: #5aa3c6;
+}
+
+.sala__magnitud .lleno:nth-child(4) {
+  background: #86cdec;
+}
+
+.sala__acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sala__acciones button {
+  min-height: 42px;
+  padding: 4px;
+  font-size: 0.86rem;
+  border: 1px solid #355061;
+  border-radius: 6px;
+  background: none;
+  font-weight: 500;
+}
+
+.sala__acciones button:first-child {
+  border-color: var(--azul);
+  background: var(--azul);
+  color: #06141c;
+}
+
+.sala__acciones button:hover {
+  filter: brightness(1.12);
+}
+
+.sala__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.sala__interruptor,
+.sala__enlace {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--linea);
+  border-radius: 5px;
+  background: none;
+  font-size: 0.82rem;
+}
+
+.sala__interruptor[aria-pressed="true"] {
+  border-color: var(--sismo);
+  color: var(--sismo) !important;
+}
+
+.sala__enlace {
+  padding: 0;
+  border: 0;
+  color: var(--azul) !important;
+}
+
+.sala__sismos,
+.sala__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sala__sismos li {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 5px 0;
+}
+
+.sala__sismos b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.sala__sismos .fuerte b {
+  color: var(--sismo);
+  font-size: 1.15rem;
+}
+
+.sala__sismos a {
+  color: var(--t1);
+}
+
+.sala__lista li + li {
+  margin-top: 10px;
+}
+
+.sala__lista b {
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- cronograma */
+
+.sala__tiempo {
+  grid-area: tiempo;
+  max-height: 236px;
+  overflow: auto;
+  border-top: 1px solid var(--linea);
+  background: var(--f1);
+  scrollbar-width: thin;
+  scrollbar-color: #33444f transparent;
+}
+
+.sala__tiempo table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.sala__tiempo th {
+  font-weight: 400;
+  text-align: left;
+}
+
+.sala__tiempo thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--f1);
+}
+
+.sala__tiempo th:first-child {
+  width: 160px;
+  padding: 0 14px;
+  color: var(--t2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sala__tiempo thead button {
+  width: 100%;
+  min-height: 46px;
+  padding: 4px 10px;
+  border: 0;
+  border-left: 1px solid var(--linea);
+  background: none;
+  text-align: left;
+  line-height: 1.25;
+}
+
+.sala__tiempo thead button:hover {
+  background: var(--f2);
+}
+
+.sala__tiempo thead b {
+  display: block;
+  font-weight: 600;
+}
+
+.sala__tiempo thead span {
+  color: var(--t2);
+  font-size: 0.8rem;
+}
+
+.sala__tiempo thead .elegido button {
+  background: #223540;
+}
+
+.sala__tiempo td {
+  height: 25px;
+  padding: 0;
+  border-left: 1px solid var(--linea);
+}
+
+.sala__tiempo td.elegido {
+  background: #18262f;
+}
+
+.sala__tiempo tr.elegido th {
+  color: #fff;
+}
+
+.sala__tiempo td button {
+  display: block;
+  width: 100%;
+  height: 15px;
+  padding: 0;
+  border: 0;
+}
+
+.sala__tiempo td button:hover {
+  filter: brightness(1.2);
+}
+
+/* ---------------------------------------------------------------- fuentes */
+
+.sala__dialogo {
+  width: min(520px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  background: var(--f1);
+  color: var(--t1);
+}
+
+.sala__dialogo::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.sala__dialogo p,
+.sala__dialogo ul {
+  margin: 12px 0;
+}
+
+.sala__dialogo ul {
+  padding-left: 18px;
+  color: var(--t2);
+}
+
+.sala__dialogo button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid #355061;
+  border-radius: 6px;
+  background: none;
+}
+
+@media (max-width: 1180px) and (min-width: 901px) {
+  .sala {
+    grid-template-columns: 250px minmax(0, 1fr) 290px;
+  }
+}
+
+@media (max-width: 900px) {
+  .sala {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding-bottom: 64px;
+  }
+
+  .sala__izq {
+    display: contents;
+  }
+
+  .sala__buscador,
+  .sala__filtros {
+    background: var(--f1);
+  }
+
+  .sala__buscador ul {
+    right: 14px;
+  }
+
+  .sala__mapa {
+    order: 1;
+    height: 56vh;
+  }
+
+  .sala__tiempo {
+    order: 2;
+    max-height: none;
+  }
+
+  .sala__tiempo th:first-child {
+    width: 92px;
+    padding: 0 8px;
+    font-size: 0.78rem;
+  }
+
+  .sala__tiempo thead button {
+    padding: 4px 5px;
+  }
+
+  .sala__tiempo thead b {
+    font-size: 0.76rem;
+  }
+
+  .sala__tiempo thead span {
+    display: none;
+  }
+
+  .sala__der {
+    order: 3;
+    border-left: 0;
+  }
+
+  .sala__avisos {
+    order: 4;
+    flex: none;
+    overflow: visible;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .peru__capa,
+  .peru__marcas {
+    transition: none;
+    animation: none;
+  }
+}

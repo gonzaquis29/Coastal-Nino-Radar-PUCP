@@ -42,13 +42,13 @@ export function useTema(): [Tema, (t: Tema) => void] {
   const [tema, setTema] = useState<Tema>(() => {
     const t = guardado.leer("radar.tema");
     if (t === "claro" || t === "oscuro" || t === "sistema") return t;
-    return "claro"; // sección 11: claro por defecto; el oscuro se elige
+    return "oscuro"; // sala de monitoreo: oscuro por defecto; el claro se elige
   });
   useEffect(() => {
     const raiz = document.documentElement;
     if (tema === "sistema") raiz.removeAttribute("data-theme");
     else raiz.setAttribute("data-theme", tema === "claro" ? "light" : "dark");
-    guardado.escribir("radar.tema", tema === "claro" ? null : tema);
+    guardado.escribir("radar.tema", tema === "oscuro" ? null : tema);
   }, [tema]);
   return [tema, setTema];
 }

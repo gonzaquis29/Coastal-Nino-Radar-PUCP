@@ -98,3 +98,16 @@ export function consejos(d: DatosMapa, dep: string, peligros: string[]) {
     return de.filter((c) => !vistos.has(c.texto.slice(0, 60)) && vistos.add(c.texto.slice(0, 60))).slice(0, 2);
   });
 }
+
+/** Cuántos distritos del ámbito quedan en cada nivel ese día, contando el más alto de los avisos. */
+export function repartoNiveles(d: DatosMapa, avisos: AvisoMapa[], i: number, indices: number[]): Record<0 | 2 | 3 | 4, number> {
+  const salida = { 0: 0, 2: 0, 3: 0, 4: 0 };
+  const dia = diaMas(d.ahora, i);
+  const codigos = avisos.map((a) => d.zonas[String(a.numero)]?.[dia]).filter((z) => z && z.fin >= d.ahora).map((z) => z.distritos);
+  for (const k of indices) {
+    let n = 0;
+    for (const c of codigos) n = Math.max(n, Number(c[k] ?? 0));
+    salida[n as 0 | 2 | 3 | 4]++;
+  }
+  return salida;
+}

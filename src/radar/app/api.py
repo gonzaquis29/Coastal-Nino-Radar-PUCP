@@ -24,13 +24,10 @@ DIST = config.DIR_WEB / "dist"
 # El semáforo y el agente no garantizan ser seguros entre hilos: se atiende una consulta con modelos a la vez
 CANDADO_MODELOS = threading.Lock()
 ESTADO = {"listo": False, "segundos_arranque": None}
-# La interfaz solo carga sus propios archivos y esta API. Única excepción: el fondo del mapa (imagen satelital y
-# relieve); sin internet, el mapa sigue mostrando límites y zonas (docs/monitoreo/definicion.md)
-FONDO_MAPA = "https://tiles.maps.eox.at https://s3.amazonaws.com/elevation-tiles-prod/"
+# La interfaz no carga nada de fuera: solo sus propios archivos y llamadas a esta misma API
 CABECERAS = {
     "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self';"
-    f" connect-src 'self' {FONDO_MAPA}; worker-src 'self'; object-src 'none'; base-uri 'none';"
-    " frame-ancestors 'none'; form-action 'self'",
+    " connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
@@ -71,6 +68,9 @@ def crear(cargar=True):
             respuesta.headers.setdefault("Cache-Control", "no-store")
         elif request.url.path.startswith("/assets/"):
             respuesta.headers["Cache-Control"] = "public, max-age=31536000, immutable"  # nombres con hash
+        else:
+            # la página y los archivos del mapa se revalidan: un navegador no debe mezclar versiones de la app
+            respuesta.headers["Cache-Control"] = "no-cache"
         return respuesta
 
     @app.get("/api/salud")
@@ -130,7 +130,7 @@ def crear(cargar=True):
         ruta = monitoreo.ruta_zona(clave)
         if not ruta:
             raise HTTPException(404, "No hay zona para esa clave")
-        return FileResponse(ruta, media_type="application/json")
+        return FileResponse(ruta, media_type="application/json", headers={"Cache-Control": "private, max-age=3600"})
 
     @app.get("/api/{resto:path}", include_in_schema=False)
     def no_existe(resto: str):

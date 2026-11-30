@@ -9,7 +9,7 @@ import { type Pantalla, vista } from "./registro/registro";
 import { T } from "./textos";
 
 // Los gráficos solo se descargan al abrir el Panorama o Metodología (D12, U4)
-const Mapa = lazy(() => import("./pantallas/Mapa"));
+const Mapa = lazy(() => import("./pantallas/Sala"));
 const Panorama = lazy(() => import("./pantallas/Panorama"));
 const Metodologia = lazy(() => import("./pantallas/Metodologia"));
 
