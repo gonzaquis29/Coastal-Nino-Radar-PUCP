@@ -1,5 +1,7 @@
 // Cálculos del mapa sobre los datos de la API: sin React ni MapLibre, para poder probarlos.
 import type { AvisoMapa, DatosMapa, Macroregion, Sismo } from "../api/tipos";
+// palabras que el ubigeo escribe sin tilde (radar.monitoreo.mapa_base)
+import tildes from "../generado/tildes.json";
 
 export type Lugar = [dep: string, prov: string, dist: string, lat: number, lon: number];
 
@@ -12,18 +14,18 @@ export const SISMO_FUERTE = 5.5;
 export const KM_CERCA = 200;
 
 const MENORES = new Set(["DE", "DEL", "LA", "LAS", "LOS", "Y", "EL"]);
-const CON_TILDE: Record<string, string> = { Ancash: "Áncash", Apurimac: "Apurímac", Huanuco: "Huánuco", Junin: "Junín", "San Martin": "San Martín" };
-
 export function titulo(s: string): string {
-  const t = s.split(" ").filter(Boolean)
-    .map((w, i) => (i && MENORES.has(w.toUpperCase()) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase())).join(" ");
-  return CON_TILDE[t] ?? t;
+  return s.split(" ").filter(Boolean)
+    .map((w, i) => (i && MENORES.has(w.toUpperCase()) ? w.toLowerCase() : w[0].toUpperCase() + w.slice(1).toLowerCase()))
+    .map((w) => TILDES[sinTildes(w)] ?? w).join(" ");
 }
 
 export function frase(s: string): string {
   const t = s.replace(/\s*\((EXTENSI|ACTUALI).*\)/i, "").toLowerCase();
   return t ? t[0].toUpperCase() + t.slice(1) : "";
 }
+
+const TILDES: Record<string, string> = tildes;
 
 export const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase();
 

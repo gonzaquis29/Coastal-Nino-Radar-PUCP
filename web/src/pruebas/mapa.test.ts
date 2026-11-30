@@ -60,6 +60,8 @@ describe("mapa", () => {
   it("escribe los nombres como se leen", () => {
     expect(titulo("SAN JUAN DE MIRAFLORES")).toBe("San Juan de Miraflores");
     expect(titulo("ANCASH")).toBe("Áncash");
+    expect(titulo("VICTOR LARCO HERRERA")).toBe("Víctor Larco Herrera");
+    expect(titulo("SAN MARTIN DE PORRES")).toBe("San Martín de Porres");
     expect(frase("LLUVIAS EN LA COSTA (EXTENSIÓN DEL AVISO 4)")).toBe("Lluvias en la costa");
   });
 });

@@ -12,7 +12,7 @@ export const PERU: Limites = [-81.35, -18.36, -68.65, -0.03];
 // el recorte de web/public/mapa/relieve.webp (radar.monitoreo.relieve)
 export const RELIEVE: Limites = [-92, -21.5, -60, 3.5];
 // cambia cuando cambia el formato o el contenido de web/public/mapa: así ningún navegador usa una copia vieja
-export const VERSION_MAPA = "3";
+export const VERSION_MAPA = "4";
 const K = 60;
 const COS = Math.cos((9 * Math.PI) / 180); // a la latitud media del Perú, un grado de longitud mide esto
 const MARGEN = 22;

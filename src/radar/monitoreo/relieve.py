@@ -3,7 +3,8 @@
 Fuente: Terrain Tiles (registro de datos abiertos de AWS; ETOPO1, SRTM y otros). Se sombrea una sola vez y la app lo
 sirve como una imagen propia: no pide nada a internet. Pide pillow, que no está en las dependencias.
 
-Uso: python -m radar.monitoreo.relieve
+Uso: python -m radar.monitoreo.relieve           (relieve.webp, pide internet)
+     python -m radar.monitoreo.relieve --claro   (relieve-claro.webp para Mi zona, a partir de relieve.webp)
 """
 
 import io
@@ -80,8 +81,26 @@ def pintar(metros):
     return np.clip(color * (1 + (luz / plano - 1) * np.where(tierra, 0.85, 0.45)[..., None]), 0, 255).astype(np.uint8)
 
 
+def claro():
+    """Solo las sombras del terreno, sobre blanco: lo que usa Mi zona bajo las zonas de los avisos."""
+    from PIL import Image, ImageFilter
+
+    carpeta = config.DIR_WEB / "public" / "mapa"
+    gris = Image.open(carpeta / "relieve.webp").convert("L")
+    sombra = np.asarray(gris, dtype=float) - np.asarray(gris.filter(ImageFilter.GaussianBlur(5)), dtype=float)
+    salida = io.BytesIO()
+    Image.fromarray(np.clip(244 + sombra * 3.2, 150, 255).astype("uint8")).save(salida, "WEBP", quality=82)
+    escribir_atomico(carpeta / "relieve-claro.webp", salida.getvalue())
+
+
 def main():
+    import sys
+
     from PIL import Image
+
+    if "--claro" in sys.argv:
+        claro()
+        return
 
     salida = io.BytesIO()
     Image.fromarray(pintar(elevacion(Cliente((HOST,))))).save(salida, "WEBP", quality=CALIDAD, method=6)
