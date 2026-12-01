@@ -17,6 +17,7 @@ from radar.analitica import recomendador
 from radar.app import textos as tx
 from radar.comun import dominio
 from radar.comun.archivos import filas_csv, leer_csv
+from radar.monitoreo import servicio as monitoreo
 from radar.nlp import afirmaciones as af
 from radar.nlp import discrepancia, semaforo, temporalidad
 from radar.oficial import enfen
@@ -181,6 +182,9 @@ class Servicio:
              "inicio": a["inicio"][:16], "fin": a["fin"][:16], "url": a["url"]}
             for a in e["avisos"]
         ]  # fmt: skip
+        # el corpus se cerró el 22-nov: para hoy mandan los avisos que ya bajó el mapa, si está al día
+        frescos = monitoreo.avisos_de_hoy(fecha, macroregion)
+        avisos = avisos if frescos is None else frescos
         return {"fecha": fecha, "macroregion": macroregion, "macroregion_texto": tx.MACROREGIONES[macroregion],
                 "comunicado": self.comunicado(e["comunicado"]["id"]) if e["comunicado"] else None,
                 "avisos": avisos}  # fmt: skip
@@ -466,7 +470,8 @@ class Panorama:
         for f in self._filtrar(filas, desde, hasta, macroregion):
             cuenta[f["fecha"][:7]][f["categoria"]] += 1
         nombres = [*tx.INTERESES.values(), "Otros temas"]
-        return {"categorias": nombres, "hasta": max(f["fecha"] for f in filas),  # los tópicos son del 7-nov
+        hasta_datos = max((f["fecha"] for f in filas), default="")  # los tópicos son del 7-nov
+        return {"categorias": nombres, "hasta": hasta_datos,
                 "meses": [{"mes": m, **{c: cuenta[m][c] for c in nombres}} for m in sorted(cuenta)]}  # fmt: skip
 
     def citas(self):
@@ -517,6 +522,8 @@ class Panorama:
 
     def hallazgos(self):
         reaccion = self.reaccion()["comunicados"]
+        if not reaccion or not any(n["color"] not in (None, "sin_afirmaciones") for n in self.notas):
+            return []  # sin los datos del estudio en este equipo no hay hallazgos que mostrar
         suben = sum(f["veces"] > 1 for f in reaccion)
         mediana = statistics.median(f["veces"] for f in reaccion) - 1
         con_color = [n for n in self.notas if n["color"] is not None]

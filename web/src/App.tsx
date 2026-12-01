@@ -1,25 +1,26 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { GlosarioProvider, useGlosario } from "./componentes/Glosario";
 import { Marca } from "./componentes/Marca";
-import { SelectorTema } from "./componentes/SelectorTema";
-import { useTema } from "./ganchos";
 import Preguntar from "./pantallas/Preguntar";
 import Verificar from "./pantallas/Verificar";
 import { type Pantalla, vista } from "./registro/registro";
 import { T } from "./textos";
 
 // Los gráficos solo se descargan al abrir el Panorama o Metodología (D12, U4)
+const Mapa = lazy(() => import("./pantallas/MiZona"));
 const Panorama = lazy(() => import("./pantallas/Panorama"));
 const Metodologia = lazy(() => import("./pantallas/Metodologia"));
 
 const RUTAS: Record<string, Pantalla> = {
   "/": "verificar",
+  "/mapa": "mapa",
   "/preguntar": "preguntar",
   "/panorama": "panorama",
   "/metodologia": "metodologia",
 };
 const TITULOS: Record<Pantalla, string> = {
   verificar: T.verificar.titulo,
+  mapa: T.zona.titulo,
   preguntar: T.preguntar.titulo,
   panorama: T.panorama.titulo,
   metodologia: T.metodologia.titulo,
@@ -50,19 +51,21 @@ export function Enlace(props: React.AnchorHTMLAttributes<HTMLAnchorElement> & { 
   );
 }
 
-/** El enlace del menú que abre el glosario en «¿Qué es el ENFEN?». */
+/** La ayuda de la cabecera: abre el glosario en «¿Qué es el ENFEN?» (Mi zona pone la suya). */
 function BotonGlosario() {
   const abrir = useGlosario();
   return (
-    <button type="button" className="nav__glosario" aria-haspopup="dialog" onClick={() => abrir("enfen")}>
-      {T.comun.nav_glosario}
+    <button
+      type="button" className="icono-ayuda" aria-haspopup="dialog" aria-label={T.comun.nav_glosario} title={T.comun.nav_glosario}
+      onClick={() => abrir("enfen")}
+    >
+      ?
     </button>
   );
 }
 
 export default function App() {
   const [pantalla, setPantalla] = useState<Pantalla>(() => pantallaDe(window.location.pathname));
-  const [tema, setTema] = useTema();
   const principal = useRef<HTMLElement>(null);
   const primera = useRef(true);
 
@@ -71,6 +74,11 @@ export default function App() {
     window.addEventListener("popstate", alCambiar);
     return () => window.removeEventListener("popstate", alCambiar);
   }, [alCambiar]);
+
+  // diseño sobrio aprobado el 30-nov: solo claro
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", "light");
+  }, []);
 
   useEffect(() => {
     vista(pantalla);
@@ -84,6 +92,7 @@ export default function App() {
   }, [pantalla]);
 
   const nav: [string, Pantalla, string][] = [
+    ["/mapa", "mapa", T.comun.nav_mapa],
     ["/", "verificar", T.comun.nav_verificar],
     ["/preguntar", "preguntar", T.comun.nav_preguntar],
     ["/panorama", "panorama", T.comun.nav_panorama],
@@ -103,26 +112,28 @@ export default function App() {
               {T.comun.marca_corta}
             </span>
           </Enlace>
-          <BotonGlosario />
           <nav className="nav" aria-label={T.comun.nav_principal}>
             {nav.map(([ruta, id, texto]) => (
-              <Enlace key={id} href={ruta} aria-current={pantalla === id ? "page" : undefined}>
+              <Enlace key={id} href={ruta} aria-current={pantalla === id || (id === "panorama" && pantalla === "metodologia") ? "page" : undefined}>
                 {texto}
               </Enlace>
             ))}
           </nav>
-          <SelectorTema tema={tema} cambiar={setTema} />
+          <div className="cabecera__extra" id="cabecera-extra">
+            {pantalla !== "mapa" && <BotonGlosario />}
+          </div>
         </div>
       </header>
       <main id="contenido" ref={principal} tabIndex={-1} aria-label={TITULOS[pantalla]}>
         {pantalla === "verificar" && <Verificar />}
         {pantalla === "preguntar" && <Preguntar />}
         <Suspense fallback={<p className="cargando envoltura">{T.comun.cargando}</p>}>
+          {pantalla === "mapa" && <Mapa />}
           {pantalla === "panorama" && <Panorama />}
           {pantalla === "metodologia" && <Metodologia />}
         </Suspense>
       </main>
-      <footer className="pie">
+      <footer className="pie" hidden={pantalla === "mapa"}>
         <div className="pie__fila">
           <p>{T.comun.pie}</p>
           <Enlace href="/metodologia" aria-current={pantalla === "metodologia" ? "page" : undefined}>

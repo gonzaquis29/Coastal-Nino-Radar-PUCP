@@ -9,6 +9,36 @@ Una herramienta que compara lo que circula sobre el Fenómeno El Niño Costero (
 
 **Por qué este tema.** Hay una temporada de lluvias por delante y la información oficial es técnica y está dispersa. El corpus oficial es pequeño y ordenado (~20 comunicados en 2026), lo que lo hace factible. Una muestra inicial indica que los medios tradicionales tienden a reproducir al ENFEN, mientras que en YouTube circulan títulos claramente exagerados: el contraste interesante está entre ambos.
 
+## Estado actual (30-nov-2026, rama `version-final`)
+Cambios hechos después del congelamiento del 27-nov. Están en `version-final`; `main` no se tocó.
+
+### Cómo está la app
+| Pantalla | Qué hace | Estado |
+|----------|----------|--------|
+| Mi zona (`/mapa`) | Avisos del Senamhi de hoy y los dos días siguientes por región, provincia o distrito; cifras del aviso por zona; estado de El Niño según el ENFEN | Funciona con datos descargados el 30-nov a las 10:36 |
+| Revisar un mensaje (`/`) | Compara un texto con el comunicado vigente del ENFEN para la costa norte, la costa centro o Lima | Funciona, con los límites de abajo |
+| Preguntar (`/preguntar`) | Responde con textos literales del ENFEN y el resumen de avisos | Funciona, con los límites de abajo |
+| El estudio (`/panorama` y `/metodologia`) | Cómo hablaron los medios y YouTube, y cómo se validó cada parte | Sin datos en el equipo donde se integró: muestra un estado vacío |
+
+- Diseño nuevo en toda la app: fuente Figtree, fondo blanco y solo modo claro. El mapa es un SVG propio, sin recursos externos.
+- Pruebas: 762 de `pytest` (3 omitidas y 1 `lento` sin correr) y 28 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos de Revisar, Preguntar y El estudio se recorrieron en el navegador a 1366 y 375 px, sin fallas graves de accesibilidad (axe).
+- Los datos del mapa no se versionan: en una copia nueva se descargan con `python -m radar.monitoreo.actualizar`. El 30-nov la lista de avisos del Senamhi llegó vacía y los avisos se cargaron con un script puntual que no está en el repo.
+
+### Qué datos faltan o están desactualizados
+- **Comunicado del ENFEN:** el último cargado es el N.° 20 (13-nov). Anunciaba el siguiente para el 30-nov y no está cargado. Cuando salga: `python -m radar.oficial.corpus`.
+- **El estudio:** faltan en `data/processed/` las carpetas `noticias`, `region`, `red`, `nlp`, `analitica`, `youtube`, `trends`, `modelos` y `agente` (las tiene el equipo de recolección; los datos de YouTube vencen a los 30 días). Sin ellas no hay gráficos, ni tarjetas de validación, ni «nota reciente» en Revisar.
+- **Mapa:** el 30-nov, 297 de 1874 distritos salen «Sin aviso» (217 el 1-dic y 264 el 2-dic), sobre todo en San Martín y Loreto: ningún aviso descargado los cubre. 19 de los 1893 distritos del ubigeo no tienen coordenadas y no aparecen. Las 196 provincias y los 25 departamentos tienen contorno.
+- **Cifras:** valen para una zona (por ejemplo, costa norte), nunca para un distrito. «Sin cifra» significa que ningún aviso la menciona; el aviso 487 nombra departamentos y no aporta cifras.
+- **Corpus de avisos:** `data/oficial/` llega hasta el aviso 477; los avisos 487 a 492 solo están en los datos del mapa.
+
+### Qué falta o no funciona bien
+- Los enlaces «Leer el aviso» de los avisos cargados con el script apuntan todos a la misma dirección (`b=485`); no se comprobó qué muestra.
+- **Revisar** no reconoció como dato frases como «El ENFEN declara no activo El Niño costero», «Ya no hay alerta» o «terminará en abril de 2027»: responde «No trae un dato que podamos comparar».
+- **Preguntar** elige entre pocas respuestas fijas. «¿Qué temperatura habrá mañana en Piura?» devuelve párrafos generales del ENFEN; «¿Va a haber huaicos en Chosica?» se trata como un mensaje a comparar; «¿Qué pasa en Cusco?» sale fuera de alcance.
+- La primera pregunta tras abrir la app puede tardar unos 4 s; las siguientes, menos de 1 s. Antes de presentar conviene hacer una.
+- Los criterios P, U e I no se volvieron a medir con las pantallas nuevas: `npm run medir` se detiene en El estudio por los datos faltantes y no cubre Mi zona.
+- No hubo pruebas con usuarios.
+
 ## Cómo montar el proyecto
 Requisitos: Python 3.13 (con él se midió y se prueba) y git; Node 22 para la interfaz.
 

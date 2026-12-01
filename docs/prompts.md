@@ -527,3 +527,6 @@ Pasan D1 a D7 (`web/medir/diseno.mjs`). La IA dijo que también pasaba D8, y era
 55. Sí, corrige eso
 
 **Resultado:** la IA corrigió esos errores y uno más que encontró en las 20 capturas (el cuadro de Preguntar, transparente en el celular). Devolvió el naranja a su valor, quitó 2 filas de la medición del registro de uso y registró P9 como no pasa (sección 15.6). D1 a D7 y el resto de las pruebas pasan sobre el código final.
+56. Sí, corrígela (la lectura de avisos del Senamhi, que dejaba el mapa sin avisos)
+
+**Resultado:** la IA encontró que la lista de avisos del Senamhi ya no trae enlaces en el HTML: la tabla se arma en el navegador con la variable `AVMET_FILAS`. `radar.monitoreo.fuentes.filas_aviso` lee esa variable y, si falta, los enlaces de antes. Con la página del 30-nov bajaron 8 avisos (N.° 487 a 494), con los mismos niveles y fechas que la lista oficial.

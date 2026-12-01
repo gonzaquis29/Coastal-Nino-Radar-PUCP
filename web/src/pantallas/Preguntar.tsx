@@ -6,6 +6,7 @@ import { Cita } from "../componentes/Cita";
 import { useConsulta, useZona } from "../ganchos";
 import { registrar } from "../registro/registro";
 import { hoy, T } from "../textos";
+import { Proposito } from "../componentes/Proposito";
 
 const EJEMPLOS = [T.preguntar.ejemplo_1, T.preguntar.ejemplo_2, T.preguntar.ejemplo_3];
 const ZONAS = Object.entries(T.macroregiones) as [Macroregion, string][];
@@ -17,11 +18,19 @@ interface Intercambio {
   respuesta: Respuesta;
 }
 
+type Ajustes = { macroregion: Macroregion; fecha: string; interes: Interes };
+
+// las preguntas sobreviven al cambiar de pestaña (solo en memoria: nada se guarda en el equipo)
+let memoria: Intercambio[] = [];
+
 /** D7: el agente en su propia pestaña, con sus citas literales y lo que entendió a la vista y editable. */
 export default function Preguntar() {
-  const [zonaGuardada] = useZona();
+  const [zonaGuardada, setZona] = useZona();
   const [consulta, setConsulta] = useState("");
-  const [historia, setHistoria] = useState<Intercambio[]>([]);
+  const [historia, setHistoria] = useState<Intercambio[]>(() => memoria);
+  const ultimaPregunta = useRef<{ texto: string; ajustes?: Ajustes } | null>(null);
+  const [enCurso, setEnCurso] = useState("");
+  const previas = useRef(historia.length);
   const pedido = useConsulta(
     (s, c: string, z: Macroregion, f: string, i?: Interes) =>
       api.preguntar({ consulta: c, macroregion: z, fecha: f, interes: i }, s),
@@ -30,9 +39,11 @@ export default function Preguntar() {
   const idEjemplos = useId();
 
   const preguntar = useCallback(
-    async (c: string, ajustes?: { macroregion: Macroregion; fecha: string; interes: Interes }) => {
+    async (c: string, ajustes?: Ajustes) => {
       const texto = c.trim().slice(0, LARGO_PREGUNTA);
       if (!texto) return;
+      ultimaPregunta.current = { texto, ajustes };
+      setEnCurso(texto);
       const r = await pedido.ejecutar(
         texto,
         ajustes?.macroregion ?? zonaGuardada ?? "lima",
@@ -41,75 +52,27 @@ export default function Preguntar() {
       );
       if (!r) return;
       registrar({ evento: "preguntar", herramienta: r.herramienta, fuera_alcance: r.herramienta === "fuera" });
-      setHistoria((h) => [...h, { pregunta: texto, respuesta: r }]);
+      setHistoria((h) => (memoria = [...h, { pregunta: texto, respuesta: r }]));
       setConsulta("");
     },
     [pedido, zonaGuardada],
   );
 
   useEffect(() => {
-    if (historia.length) {
-      ultimo.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (historia.length > previas.current) {
+      previas.current = historia.length;
+      ultimo.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       ultimo.current?.focus({ preventScroll: true });
     }
   }, [historia.length]);
 
+  const zona = zonaGuardada ?? "lima";
   return (
-    <div className="envoltura preguntar">
-      <h1 className="titulo-pantalla">{T.preguntar.titulo}</h1>
-
-      {historia.length === 0 && (
-        <div className="ejemplos">
-          <p id={idEjemplos} className="campo__etiqueta">
-            {T.preguntar.ejemplos}
-          </p>
-          <div className="chips chips--columna" role="group" aria-labelledby={idEjemplos}>
-            {EJEMPLOS.map((e) => (
-              <button key={e} type="button" className="chip" disabled={pedido.cargando} onClick={() => preguntar(e)}>
-                {e}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <ol className="conversacion">
-        {historia.map((h, i) => (
-          <li key={i}>
-            <div className="burbuja burbuja--usuario">
-              <span className="solo-lectores">{T.preguntar.tu_pregunta}: </span>
-              {h.pregunta}
-            </div>
-            <div
-              className="burbuja burbuja--respuesta aparece"
-              ref={i === historia.length - 1 ? ultimo : undefined}
-              tabIndex={-1}
-              aria-live="polite"
-            >
-              <span className="solo-lectores">{T.preguntar.respuesta}: </span>
-              <p className="burbuja__texto">{h.respuesta.texto}</p>
-              {h.respuesta.citas.length > 0 && (
-                <div className="burbuja__citas">
-                  <h2 className="burbuja__subtitulo">{T.preguntar.citas}</h2>
-                  {h.respuesta.citas.map((c) => (
-                    <Cita key={c.parrafo} texto={c.cita} comunicado={c.comunicado} fuente={c.fuente} url={c.url} />
-                  ))}
-                </div>
-              )}
-              <Entendido
-                r={h.respuesta}
-                cargando={pedido.cargando}
-                repetir={(ajustes) => preguntar(h.pregunta, ajustes)}
-              />
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      {pedido.error && <AvisoError tipo={pedido.error} reintentar={() => preguntar(consulta)} />}
+    <div className="pantalla preguntar">
+      <Proposito seccion="preguntar" />
 
       <form
-        className="cuadro cuadro--pregunta tarjeta"
+        className="cuadro cuadro--pregunta"
         onSubmit={(e) => {
           e.preventDefault();
           preguntar(consulta);
@@ -125,12 +88,79 @@ export default function Preguntar() {
           maxLength={LARGO_PREGUNTA}
           placeholder={T.preguntar.cuadro}
           enterKeyHint="send"
+          autoComplete="off"
           onChange={(e) => setConsulta(e.target.value)}
         />
+        <label className="cuadro__zona">
+          <span>{T.preguntar.zona_respuestas}</span>
+          <select value={zona} onChange={(e) => setZona(e.target.value as Macroregion)}>
+            {ZONAS.map(([z, nombre]) => (
+              <option key={z} value={z}>
+                {nombre}
+              </option>
+            ))}
+          </select>
+        </label>
         <button type="submit" className="boton" disabled={pedido.cargando || !consulta.trim()}>
           {pedido.cargando ? T.preguntar.pensando : T.preguntar.boton}
         </button>
       </form>
+
+      <div className="ejemplos">
+        <p id={idEjemplos} className="campo__etiqueta">
+          {T.preguntar.ejemplos}
+        </p>
+        <div className="chips" role="group" aria-labelledby={idEjemplos}>
+          {EJEMPLOS.map((e) => (
+            <button key={e} type="button" className="chip" disabled={pedido.cargando} onClick={() => preguntar(e)}>
+              {e}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {pedido.cargando && (
+        <p className="mensaje" role="status">
+          <b>{enCurso}</b> {T.preguntar.pensando}
+        </p>
+      )}
+      {pedido.error && (
+        <AvisoError
+          tipo={pedido.error}
+          reintentar={() => ultimaPregunta.current && preguntar(ultimaPregunta.current.texto, ultimaPregunta.current.ajustes)}
+        />
+      )}
+
+      {historia.length > 0 && (
+        <ol className="conversacion" aria-label={T.preguntar.recientes}>
+          {historia.map((h, i) => (
+            <li key={i}>
+              <h2 className="burbuja burbuja--usuario">
+                <span className="solo-lectores">{T.preguntar.tu_pregunta}: </span>
+                {h.pregunta}
+              </h2>
+              <div
+                className="burbuja burbuja--respuesta aparece"
+                ref={i === historia.length - 1 ? ultimo : undefined}
+                tabIndex={-1}
+                aria-live="polite"
+              >
+                <span className="solo-lectores">{T.preguntar.respuesta}: </span>
+                <p className="burbuja__texto">{h.respuesta.texto}</p>
+                {h.respuesta.citas.length > 0 && (
+                  <div className="burbuja__citas">
+                    <h3 className="burbuja__subtitulo">{T.preguntar.citas}</h3>
+                    {h.respuesta.citas.map((c) => (
+                      <Cita key={c.parrafo} texto={c.cita} comunicado={c.comunicado} fuente={c.fuente} url={c.url} />
+                    ))}
+                  </div>
+                )}
+                <Entendido r={h.respuesta} cargando={pedido.cargando} repetir={(ajustes) => preguntar(h.pregunta, ajustes)} />
+              </div>
+            </li>
+          )).reverse()}
+        </ol>
+      )}
     </div>
   );
 }

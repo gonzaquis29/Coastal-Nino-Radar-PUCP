@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from radar import config
 from radar.app import esquemas, eventos, metodologia, servicio
 from radar.app import textos as tx
+from radar.monitoreo import servicio as monitoreo
 
 registro = logging.getLogger(__name__)
 DIST = config.DIR_WEB / "dist"
@@ -67,6 +68,9 @@ def crear(cargar=True):
             respuesta.headers.setdefault("Cache-Control", "no-store")
         elif request.url.path.startswith("/assets/"):
             respuesta.headers["Cache-Control"] = "public, max-age=31536000, immutable"  # nombres con hash
+        else:
+            # la página y los archivos del mapa se revalidan: un navegador no debe mezclar versiones de la app
+            respuesta.headers["Cache-Control"] = "no-cache"
         return respuesta
 
     @app.get("/api/salud")
@@ -116,6 +120,17 @@ def crear(cargar=True):
             registro.warning("El registro de uso llegó a su tamaño máximo: no se guardan más eventos")
             return Response(status_code=204)
         eventos.registrar(lote)
+
+    @app.get("/api/mapa")
+    def mapa():
+        return monitoreo.datos()
+
+    @app.get("/api/mapa/zonas/{clave}")
+    def zona(clave: str):
+        ruta = monitoreo.ruta_zona(clave)
+        if not ruta:
+            raise HTTPException(404, "No hay zona para esa clave")
+        return FileResponse(ruta, media_type="application/json", headers={"Cache-Control": "private, max-age=3600"})
 
     @app.get("/api/{resto:path}", include_in_schema=False)
     def no_existe(resto: str):

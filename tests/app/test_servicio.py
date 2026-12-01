@@ -246,6 +246,12 @@ def datos(monkeypatch, tmp_path):
     s.notas.cache_clear()
 
 
+def test_panorama_sin_datos_no_falla(datos, monkeypatch):
+    monkeypatch.setattr(s, "leer_csv", lambda ruta: [])
+    vacio = s.Panorama({}, HISTORIA, COMUNICADOS)
+    assert vacio.hallazgos() == [] and vacio.temas()["meses"] == []
+
+
 def test_notas_sin_campos_de_mas(datos):
     nota = s.notas()[("rpp", "1")]
     assert nota["color"] == "verde" and nota["macroregiones"] == {"lima"} and "resumen" not in nota

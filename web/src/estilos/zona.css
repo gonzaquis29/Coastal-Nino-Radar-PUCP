@@ -1,0 +1,794 @@
+/* Mi zona: tres columnas fijas (lugar, mapa, lista y El Niño). Estilos de docs/traspaso/maqueta/sobrio_v4.css. */
+
+.mz {
+  --tinta: #17262c;
+  --gris: #5d6c72;
+  --linea: #e1e6e8;
+  --fondo2: #f4f6f7;
+  --turquesa: #0b7789;
+  --turquesa-s: #e5f1f3;
+  --mar: #e3ecee;
+  --c4: #b5505a;
+  --c3: #d98c55;
+  --c2: #e2c166;
+  --c0: #c8d1d4;
+  --izq: 384px;
+  --der: 300px;
+  height: calc(100dvh - 57px);
+  display: grid;
+  grid-template-columns: var(--izq) 1fr var(--der);
+  font: 400 14px/1.45 "Figtree", system-ui, sans-serif;
+  color: var(--tinta);
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.mz *,
+.mz-guia * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+.mz button,
+.mz select,
+.mz input,
+.mz-guia button {
+  font: inherit;
+  color: inherit;
+}
+
+.mz button,
+.mz-guia button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.mz ul {
+  list-style: none;
+}
+
+.mz a,
+.mz-guia a {
+  color: var(--turquesa);
+  text-underline-offset: 3px;
+}
+
+.mz h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mz :focus-visible,
+.mz-guia :focus-visible {
+  outline: 2px solid var(--turquesa);
+  outline-offset: 1px;
+}
+
+.n4 { --f: #b5505a; --t: #fff; }
+.n3 { --f: #d98c55; --t: #2b1604; }
+.n2 { --f: #e2c166; --t: #2b2204; }
+.n0 { --f: #c8d1d4; --t: #29414a; }
+
+.marca-nivel {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  background: var(--f);
+  color: var(--t);
+  font-weight: 700;
+  font-size: 11px;
+  line-height: 1;
+  flex: none;
+}
+
+.mz .oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.marca-nivel.n0 {
+  background: #edf0f1;
+  color: #7a8b91;
+}
+
+/* ---------------------------------------------------------------- cabecera (lo que agrega Mi zona) */
+
+.mz-estado {
+  font-size: 12px;
+  color: #5d6c72;
+  text-align: right;
+  line-height: 1.3;
+}
+
+.mz-estado b {
+  display: block;
+  font-weight: 500;
+}
+
+.mz-icono {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #e1e6e8;
+  background: #fff;
+  font: 700 14px "Figtree", sans-serif;
+  color: #17262c;
+  cursor: pointer;
+  flex: none;
+}
+
+.mz-icono:hover {
+  background: #f4f6f7;
+}
+
+/* ---------------------------------------------------------------- lugar */
+
+.mz-izq {
+  overflow: auto;
+  border-right: 1px solid var(--linea);
+}
+
+.mz .parte {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--linea);
+}
+
+.mz .lugar h1 {
+  font-size: 24px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.mz .lugar p {
+  color: var(--gris);
+}
+
+.mz .alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.mz .alerta .marca-nivel {
+  margin-top: 2px;
+}
+
+.mz .alerta b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mz .alerta div span {
+  color: var(--gris);
+}
+
+.mz .enlace {
+  color: var(--turquesa);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+  font-size: 13px;
+  margin: 6px 0 0 30px;
+}
+
+.mz .titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.mz .zonas-sel {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.mz .zonas-sel button {
+  padding: 3px 10px;
+  font-size: 12.5px;
+  color: var(--gris);
+}
+
+.mz .zonas-sel button + button {
+  border-left: 1px solid var(--linea);
+}
+
+.mz .zonas-sel button[aria-pressed="true"] {
+  background: var(--turquesa-s);
+  color: var(--tinta);
+  font-weight: 600;
+}
+
+.mz .medidas {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.mz .medidas th,
+.mz .medidas td {
+  padding: 7px 0;
+  border-top: 1px solid var(--linea);
+  text-align: left;
+  font-size: 14px;
+}
+
+.mz .medidas th {
+  font-weight: 400;
+  color: var(--gris);
+}
+
+.mz .medidas td {
+  text-align: right;
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.mz .medidas td.nada {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--gris);
+}
+
+.mz .dia {
+  display: grid;
+  grid-template-columns: 1fr auto 20px;
+  align-items: center;
+  gap: 14px;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+  padding: 8px;
+  border-radius: 6px;
+  text-align: left;
+}
+
+.mz .dia:hover {
+  background: var(--fondo2);
+}
+
+.mz .dia[aria-pressed="true"] {
+  background: var(--turquesa-s);
+}
+
+.mz .dia b {
+  font-weight: 600;
+}
+
+.mz .dia b span {
+  font-weight: 400;
+  color: var(--gris);
+  margin-left: 8px;
+}
+
+.mz .rango {
+  color: var(--gris);
+  font-size: 13.5px;
+  text-align: right;
+}
+
+.mz .aviso {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 10px;
+  padding: 9px 0;
+  border-top: 1px solid var(--linea);
+}
+
+.mz .aviso b {
+  display: block;
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.mz .aviso a {
+  font-size: 12.5px;
+}
+
+.mz .nota {
+  color: var(--gris);
+}
+
+.mz details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.mz details li {
+  padding-top: 10px;
+  font-size: 13.5px;
+}
+
+/* ---------------------------------------------------------------- mapa */
+
+.mz-centro {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mz .barra {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--linea);
+  flex: none;
+}
+
+.mz .buscar {
+  position: relative;
+  flex: 1 1 200px;
+  min-width: 120px;
+}
+
+.mz .buscar input {
+  width: 100%;
+  height: 34px;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  padding: 0 12px 0 34px;
+  background: #fff;
+}
+
+.mz .buscar input:focus {
+  border-color: var(--turquesa);
+  outline: none;
+}
+
+.mz .buscar > svg {
+  position: absolute;
+  left: 11px;
+  top: 9px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--gris);
+  stroke-width: 2;
+}
+
+.mz .buscar ul {
+  position: absolute;
+  z-index: 20;
+  top: 38px;
+  left: 0;
+  width: max(100%, 330px);
+  max-height: 340px;
+  overflow: auto;
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 8px;
+  box-shadow: 0 10px 26px -8px rgba(10, 35, 45, 0.22);
+  padding: 4px;
+}
+
+.mz .buscar li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.mz .buscar li[aria-selected="true"] {
+  background: var(--turquesa-s);
+}
+
+.mz .buscar li small {
+  color: var(--gris);
+  margin-left: auto;
+  text-align: right;
+}
+
+.mz .ruta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mz .ruta select {
+  height: 34px;
+  max-width: 142px;
+  min-width: 0;
+  border: 1px solid var(--linea);
+  background: #fff;
+  border-radius: 6px;
+  padding: 0 6px;
+  text-overflow: ellipsis;
+}
+
+.mz .ruta select:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mz-mapa {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--mar);
+}
+
+.mz .lienzo-caja,
+.mz .mapa-zona {
+  position: absolute;
+  inset: 0;
+}
+
+.mz .mapa-zona {
+  overflow: hidden;
+  touch-action: none;
+}
+
+.mz svg.lienzo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.mz .lienzo path,
+.mz .lienzo circle {
+  vector-effect: non-scaling-stroke;
+}
+
+.mz .tierra { fill: #fff; }
+.mz .zonas path { pointer-events: none; }
+.mz .z4 { fill: var(--c4); }
+.mz .z3 { fill: var(--c3); }
+.mz .z2 { fill: var(--c2); }
+.mz .fuera { opacity: 0.22; }
+.mz .relieve { mix-blend-mode: multiply; pointer-events: none; }
+
+.mz .dep,
+.mz .prov {
+  fill: transparent;
+  stroke: #a8bac0;
+  stroke-width: 0.8;
+  cursor: pointer;
+}
+
+.mz .prov {
+  stroke: rgba(255, 255, 255, 0.7);
+}
+
+.mz .dep:hover,
+.mz .prov:hover,
+.mz .dep.resalta,
+.mz .prov.resalta {
+  fill: rgba(255, 255, 255, 0.28);
+  stroke: var(--tinta);
+  stroke-width: 1.5;
+}
+
+.mz .halo { fill: none; stroke: #fff; stroke-width: 4; pointer-events: none; }
+.mz .sel { fill: none; stroke: var(--tinta); stroke-width: 1.5; pointer-events: none; }
+.mz .dist { fill: var(--f); stroke: #fff; stroke-width: 2; cursor: pointer; }
+.mz .dist:hover,
+.mz .dist.resalta { stroke: var(--tinta); }
+.mz .anillo { fill: none; stroke: var(--tinta); stroke-width: 2.5; pointer-events: none; }
+
+.mz .rot {
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--tinta);
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.mz .controles {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.mz .controles button {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+}
+
+.mz .controles button + button {
+  border-top: 1px solid var(--linea);
+}
+
+.mz .controles button:hover {
+  background: var(--fondo2);
+}
+
+.mz .leyenda {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  max-width: calc(100% - 24px);
+  background: #fff;
+  border: 1px solid var(--linea);
+  border-radius: 6px;
+  padding: 6px 12px 6px 8px;
+  font-size: 12.5px;
+}
+
+.mz .leyenda > span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mz .pista {
+  position: absolute;
+  pointer-events: none;
+  background: var(--tinta);
+  color: #fff;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  white-space: nowrap;
+  z-index: 8;
+}
+
+.mz .pista b {
+  display: block;
+}
+
+/* ---------------------------------------------------------------- lista y El Niño */
+
+.mz-der {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--linea);
+}
+
+.mz .tabla {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.mz .cab,
+.mz .fila {
+  display: grid;
+  grid-template-columns: 1fr repeat(3, 40px);
+  align-items: center;
+  padding: 0 10px 0 16px;
+}
+
+.mz .encab {
+  position: sticky;
+  top: 0;
+  background: #fff;
+  z-index: 1;
+  border-bottom: 1px solid var(--linea);
+}
+
+.mz .encab h2 {
+  padding: 14px 16px 8px;
+}
+
+.mz .cab {
+  font-size: 12px;
+  color: var(--gris);
+  text-align: center;
+  padding-bottom: 7px;
+}
+
+.mz .cab span:first-child {
+  text-align: left;
+}
+
+.mz .cab .activo {
+  color: var(--tinta);
+  font-weight: 700;
+}
+
+.mz .fila {
+  width: 100%;
+  min-height: 36px;
+  text-align: left;
+  border-bottom: 1px solid var(--linea);
+}
+
+.mz .fila > span:first-child {
+  line-height: 1.25;
+  padding: 5px 0;
+}
+
+.mz .fila > i {
+  justify-self: center;
+  font-style: normal;
+}
+
+.mz .fila:hover {
+  background: var(--fondo2);
+}
+
+.mz .fila[aria-pressed="true"] {
+  background: var(--turquesa-s);
+}
+
+.mz .fila[aria-pressed="true"] > span:first-child {
+  font-weight: 700;
+}
+
+.mz .nino {
+  flex: none;
+  padding: 16px;
+  border-top: 1px solid var(--linea);
+}
+
+.mz .nino .estado-n {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 4px 0 2px;
+}
+
+.mz .nino small {
+  display: block;
+  font-size: 12px;
+  color: var(--gris);
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+.mz .nino small a {
+  color: var(--gris);
+}
+
+.mz .principal,
+.mz-guia .principal {
+  width: 100%;
+  height: 36px;
+  margin-top: 12px;
+  border-radius: 6px;
+  background: #0b7789;
+  color: #fff;
+  font-weight: 600;
+}
+
+.mz .principal:hover,
+.mz-guia .principal:hover {
+  background: #096576;
+}
+
+/* ---------------------------------------------------------------- guía */
+
+.mz-guia {
+  margin: auto;
+  width: min(640px, 94vw);
+  max-height: 90vh;
+  overflow: auto;
+  border: 0;
+  border-radius: 10px;
+  padding: 26px;
+  color: #17262c;
+  font: 400 14px/1.45 "Figtree", system-ui, sans-serif;
+}
+
+.mz-guia::backdrop {
+  background: rgba(12, 30, 38, 0.55);
+}
+
+.mz-guia h2 {
+  font-size: 19px;
+  margin-bottom: 8px;
+}
+
+.mz-guia h3 {
+  font-size: 14px;
+  margin: 18px 0 7px;
+}
+
+.mz-guia table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.mz-guia th,
+.mz-guia td {
+  text-align: left;
+  padding: 7px 8px;
+  border-bottom: 1px solid #e1e6e8;
+}
+
+.mz-guia th .marca-nivel {
+  width: 16px;
+  height: 16px;
+  font-size: 9px;
+  margin-right: 6px;
+  vertical-align: -3px;
+}
+
+.mz-guia .menor {
+  font-size: 12.5px;
+  color: #5d6c72;
+  margin-top: 8px;
+}
+
+/* ---------------------------------------------------------------- pantallas más chicas */
+
+@media (max-width: 1480px) {
+  .mz {
+    --izq: 348px;
+    --der: 272px;
+  }
+
+  .mz .ruta select {
+    max-width: 118px;
+  }
+}
+
+@media (max-width: 1180px) {
+  .mz {
+    --izq: 310px;
+    --der: 248px;
+  }
+
+  .mz .buscar {
+    display: none;
+  }
+
+  .mz-estado {
+    display: none;
+  }
+}
+
+@media (max-width: 980px) {
+  .mz {
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mz-izq {
+    overflow: visible;
+    border-right: 0;
+  }
+
+  .mz-mapa {
+    height: 62vh;
+    flex: none;
+  }
+
+  .mz .barra {
+    flex-wrap: wrap;
+  }
+
+  .mz .buscar {
+    display: block;
+  }
+
+  .mz .tabla {
+    max-height: 50vh;
+  }
+}
