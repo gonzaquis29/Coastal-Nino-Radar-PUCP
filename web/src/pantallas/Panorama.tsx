@@ -10,7 +10,7 @@ import { GraficoTemas } from "../graficos/Temas";
 import { GraficoYoutube } from "../graficos/Youtube";
 import { registrar } from "../registro/registro";
 import { hoy, T } from "../textos";
-import { ComoFunciona, Hallazgos, Pruebas } from "../componentes/Estudio";
+import { Cifras, ComoFunciona, Pruebas } from "../componentes/Estudio";
 import { Proposito } from "../componentes/Proposito";
 import "../estilos/panorama.css";
 
@@ -105,7 +105,7 @@ export default function Panorama() {
       <div>
         {cabeza}
         <div className="pantalla pantalla--estudio" id="resultados">
-          <Hallazgos />
+          <Cifras />
           <p className="registrado__nota">{T.panorama.sin_graficos}</p>
         </div>
         {pie}

@@ -1,6 +1,6 @@
 // Cliente de la API: misma dirección que la interfaz, sin cookies, con tope de tiempo y cancelación.
 import type { Coleccion } from "../mapa/geometria";
-import type { Actualizacion, DatosMapa, Estado, Interes, Macroregion, Metodologia, Panorama, Respuesta, Resultado, Seccion } from "./tipos";
+import type { Actualizacion, DatosMapa, Estado, Interes, Macroregion, Metodologia, Panorama, Respuesta, Resumen, Resultado, Seccion } from "./tipos";
 
 export type TipoError = "sin_conexion" | "arrancando" | "error";
 
@@ -52,6 +52,7 @@ export const api = {
   estado: (macroregion: Macroregion, fecha: string, senal?: AbortSignal) =>
     pedir<Estado>(`/api/estado${consulta({ macroregion, fecha })}`, {}, senal),
   actualizacion: () => pedir<Actualizacion>("/api/actualizacion"),
+  resumen: () => pedir<Resumen>("/api/resumen"),
   verificar: (
     cuerpo: { texto: string; macroregion: Macroregion; fecha: string; interes?: Interes },
     senal?: AbortSignal,

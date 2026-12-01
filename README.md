@@ -18,15 +18,15 @@ Cambios hechos después del congelamiento del 27-nov. Están en `version-final`;
 | Mi zona (`/mapa`) | Avisos del Senamhi de hoy y los dos días siguientes por región, provincia o distrito; cifras por región natural con el aviso de origen; estado de El Niño según el ENFEN | Los avisos se actualizan cada 30 min con la app abierta |
 | Revisar un mensaje (`/`) | Compara un texto con el comunicado vigente del ENFEN y muestra la frase oficial; los consejos por lugar van plegados debajo del resultado | Funciona, con los límites de abajo |
 | Preguntar (`/preguntar`) | Responde con textos literales del ENFEN y el resumen de avisos (de todo el país si no hay zona), y dice qué herramienta usó | Funciona, con los límites de abajo |
-| El estudio (`/panorama`; `/metodologia` abre la misma página en las pruebas) | Una sola página: cómo se captura y procesa cada fuente (módulo y archivo), resultados y pruebas | Sin los archivos de datos muestra las cifras y pruebas anotadas en `docs/`, no gráficos |
+| El estudio (`/panorama`; `/metodologia` abre la misma página en las pruebas) | Una sola página: cómo se captura y procesa cada fuente (módulo y archivo), cifras calculadas y pruebas | Las cifras salen de `python -m radar.app.resumen`; lo que no tiene archivos en el equipo dice con qué comando generarlo |
 
 - Diseño nuevo en toda la app: fuente Figtree, fondo blanco y solo modo claro. El mapa es un SVG propio, sin recursos externos.
-- Pruebas: 794 de `pytest` (2 omitidas y 1 `lento` sin correr) y 32 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos se recorrieron en el navegador a 1366, 1024 y 375 px, sin fallas graves de accesibilidad (axe).
+- Pruebas: 797 de `pytest` (2 omitidas y 1 `lento` sin correr) y 32 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos se recorrieron en el navegador a 1366, 1024 y 375 px, sin fallas graves de accesibilidad (axe).
 - Los datos del mapa no se versionan. `python -m radar.app` los descarga al abrir (si tienen más de 30 min) y cada 30 min, en un proceso aparte; `--sin-actualizar` lo desactiva. La API sigue sin pedir nada a internet. La cabecera muestra la hora de la última descarga y avisa si falló.
 
 ### Qué datos faltan o están desactualizados
 - **Comunicado del ENFEN:** cargado hasta el N.° 21 (30-nov). No se actualiza solo: `python -m radar.oficial.corpus` y reiniciar la app. En esa carga, el control «número del PDF = dirección» falla solo por el sufijo «-2» de la dirección del N.° 21; siguen las fallas conocidas del estado en la página (N.° 17 a 20) y de `pypdf` en el N.° 19.
-- **El estudio:** faltan en `data/processed/` las carpetas `noticias`, `region`, `red`, `nlp`, `analitica`, `youtube`, `trends`, `modelos` y `agente` (las tiene el equipo de recolección; los datos de YouTube vencen a los 30 días). Sin ellas no hay gráficos, ni tarjetas de validación, ni «nota reciente» en Revisar.
+- **El estudio:** faltan en `data/processed/` las carpetas `noticias`, `region`, `red`, `nlp`, `analitica`, `youtube`, `trends`, `modelos` y `agente` (las tiene el equipo de recolección; los datos de YouTube vencen a los 30 días). Sin ellas no hay gráficos ni «nota reciente» en Revisar, y El estudio muestra «Sin datos» con el comando que falta en lugar de las cifras.
 - **Mapa:** un distrito «Sin aviso» es uno que ningún aviso descargado cubre (el 1-dic, 217 de 1874). 19 de los 1893 distritos del ubigeo no tienen coordenadas y no aparecen.
 - **Cifras:** valen para una zona amplia, nunca para un distrito, y pueden repetirse varios días porque el aviso las repite. «El aviso no da cifra» y «Sin aviso» distinguen los dos casos.
 - **Corpus de avisos:** `data/oficial/` llega hasta el aviso 477; los avisos más nuevos solo están en los datos del mapa.
@@ -64,6 +64,7 @@ pip install -e ".[dev,app,youtube]" -c restricciones.txt   # una sola vez (Pytho
 | App: motor sin torch (una vez) | con internet, `python -c "from huggingface_hub import hf_hub_download as d; [d(r, 'onnx/model.onnx') for r in ('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', 'intfloat/multilingual-e5-small')]"` y luego `python -m radar.nlp.motor preparar` (pide el extra `nlp`; deja además 940 MB de pesos en disco, con los que la API usa 776 MB de memoria en vez de 2 GB) | sin esto la app usa torch y arranca en unos 18 s en vez de 5,5 ([sección 14](docs/app/definicion.md)) |
 | App: filtro de tema | `python -m radar.app.validar_tema muestra\|validar` | ya medido el 23-nov (se mira una vez; repetir va con `--repetir`) |
 | App: criterios | `python -m radar.app.validar`; con la API corriendo, `cd web && npm run medir` y `python -m radar.app.validar_interfaz` | si cambian los datos o la app |
+| App: cifras de El estudio | `python -m radar.app.resumen` (escribe `data/processed/app/resumen.json`) | tras cambiar los datos; en el equipo que los tiene |
 | Pruebas | `python -m pytest` y `cd web && npm test`; `python -m pytest -m lento` para BERTopic | antes de cada commit; GitHub las corre en cada subida |
 | Estilo | `ruff format src tests` y `ruff check src tests` | antes de cada commit |
 

@@ -788,3 +788,18 @@ body {
   overflow: hidden;
   clip-path: inset(50%);
 }
+
+.cifra {
+  font-size: 1.25rem;
+  margin-right: 6px;
+}
+
+.falta,
+.fuentes__dato.falta {
+  color: var(--tinta-3);
+  font-weight: 400;
+}
+
+.tabla-pruebas .codigo {
+  overflow-wrap: anywhere;
+}

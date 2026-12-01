@@ -14,7 +14,7 @@ TARJETAS = (
      "Si separa las notas que siguen a un comunicado de las de otros temas, y si los colores salen bien en casos de"
      " prueba."),
     ("nlp", "Capa 5: comparación", "Comparación de datos con el ENFEN (T5)",
-     "Con 445 notas que nadie había visto: si el dato vigente es el que respalda y si un cambio de dato se detecta."),
+     "Con notas que nadie había visto: si el dato vigente es el que respalda y si un cambio de dato se detecta."),
     ("nlp", "Capa 3: afirmaciones", "Lectura de las afirmaciones",
      "Si se extraen bien la magnitud, el estado y las fechas de cada frase."),
     ("nlp", "Capa 3: temporalidad", "Lectura de las fechas", "Si se entienden bien los plazos y las estaciones."),
@@ -28,7 +28,7 @@ TARJETAS = (
     ("agente", "Agente: validación (ronda c)", "Agente",
      "Si elige la herramienta correcta y si todas sus citas son literales."),
     ("analitica", "Estudio de eventos: validación", "Reacción a los comunicados",
-     "Si el método distingue un efecto real del azar con 18 comunicados. No pasa: descriptivo."),
+     "Si el método distingue un efecto real del azar. Si no pasa, el resultado es solo descriptivo."),
     ("red", "Red de enlaces y citas", "Red de enlaces y citas",
      "Si cada enlace oficial se asigna a su institución y si los medios que la enlazan también la mencionan."),
     ("region", "RPP regional (sin Lima)", "Macro-región de cada nota",
@@ -55,6 +55,30 @@ TARJETAS = (
      "Si se pueden usar con teclado y lector de pantalla, si muestran las mismas cifras que los cálculos, si los"
      " textos se entienden y si cargan rápido en el celular."),
 )  # fmt: skip
+
+
+# con qué paso se genera el validacion.csv de cada tarjeta, para decirlo cuando falta
+COMANDOS = {
+    "Semáforo": "nlp.semaforo validar", "Comparación de datos con el ENFEN (T5)": "nlp.discrepancia validar --ronda t5",
+    "Lectura de las afirmaciones": "nlp.afirmaciones validar", "Lectura de las fechas": "nlp.temporalidad validar",
+    "Representación con embeddings (e5)": "nlp.embeddings criterios", "Línea base TF-IDF": "nlp.tfidf vectores",
+    "Tópicos (BERTopic)": "nlp.topicos ajustar", "Polaridad de las notas": "nlp.topicos ajustar",
+    "Recomendador": "analitica.recomendador validar", "Agente": "agente.agente validar",
+    "Reacción a los comunicados": "analitica.eventos validar", "Red de enlaces y citas": "redes.enlaces",
+    "Macro-región de cada nota": "region.notas", "Volumen de notas": "noticias.viabilidad resultados",
+    "Calidad de la lectura de notas": "noticias.viabilidad resultados", "YouTube": "youtube.viabilidad",
+    "Emociones de los comentarios": "youtube.emociones",
+    "Cercanía de los videos con lo oficial": "modelos.engagement cercania",
+    "Modelo de engagement": "modelos.engagement evaluar", "Red social de YouTube": "redes.youtube",
+    "Analítica web": "analitica.web todo", "Google Trends": "trends.cargar", "API de esta app": "app.validar",
+    "Pantallas de esta app": "app.validar_interfaz",
+}  # fmt: skip
+
+
+def faltan(hechas):
+    """Las pruebas sin resultados en este equipo y el comando que los genera."""
+    titulos = {t["titulo"] for t in hechas}
+    return [{"titulo": t, "comando": f"python -m radar.{COMANDOS[t]}"} for _, _, t, _ in TARJETAS if t not in titulos]
 
 
 def _si(valor):
@@ -108,4 +132,5 @@ def uso():
 
 
 def metodologia():
-    return {"tarjetas": tarjetas(), "limitaciones": list(tx.LIMITACIONES), "uso": uso()}
+    hechas = tarjetas()
+    return {"tarjetas": hechas, "faltan": faltan(hechas), "limitaciones": list(tx.LIMITACIONES), "uso": uso()}

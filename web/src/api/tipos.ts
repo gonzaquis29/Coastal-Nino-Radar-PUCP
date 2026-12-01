@@ -260,6 +260,7 @@ export interface Panorama {
 export type Seccion = keyof Panorama;
 
 export interface Metodologia {
+  faltan?: { titulo: string; comando: string }[];
   tarjetas: {
     titulo: string;
     que_mide: string;
@@ -282,6 +283,12 @@ export interface Metodologia {
 export interface Opciones {
   macroregiones: { id: Macroregion; texto: string }[];
   intereses: { id: Interes; texto: string }[];
+}
+
+export interface Resumen {
+  generado: string;
+  cifras: { id: string; nombre: string; valor: string | null; detalle: string; archivo: string; comando: string }[];
+  reparto: { verde: number; amarillo: number; rojo: number } | null;
 }
 
 export interface Actualizacion {

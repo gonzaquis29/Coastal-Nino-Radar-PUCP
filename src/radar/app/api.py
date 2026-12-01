@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from radar import config
-from radar.app import esquemas, eventos, metodologia, servicio
+from radar.app import esquemas, eventos, metodologia, resumen, servicio
 from radar.app import textos as tx
 from radar.monitoreo import servicio as monitoreo
 
@@ -106,6 +106,10 @@ def crear(cargar=True):
         if seccion in esquemas.SECCIONES_CON_FILTRO:
             return getattr(p, seccion)(desde=desde, hasta=hasta, macroregion=macroregion)
         return getattr(p, seccion)()
+
+    @app.get("/api/resumen")
+    def ver_resumen():
+        return resumen.leer()
 
     @app.get("/api/metodologia")
     def ver_metodologia():

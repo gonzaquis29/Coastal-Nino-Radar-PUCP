@@ -1,42 +1,82 @@
 import { useEffect, useState } from "react";
 import { api } from "../api/cliente";
-import type { Actualizacion, DatosMapa, Metodologia } from "../api/tipos";
+import type { Actualizacion, DatosMapa, Metodologia, Resumen } from "../api/tipos";
 import { fechaCorta, llenar, T } from "../textos";
 
 const P = T.panorama;
 const M = T.metodologia;
 
-/** Lo que el estudio dejó anotado en la documentación: se muestra cuando los gráficos no tienen datos. */
-export function Hallazgos() {
-  const barra = [
-    ["verde", P.r_verde, P.r_verde_n],
-    ["amarillo", P.r_amarillo, P.r_amarillo_n],
-    ["rojo", P.r_rojo, P.r_rojo_n],
-  ];
+/** Lo que deja `python -m radar.app.resumen`; null mientras llega. */
+function useResumen() {
+  const [r, setR] = useState<Resumen | null>(null);
+  useEffect(() => {
+    let vigente = true;
+    api.resumen().then((d) => vigente && setR(d), () => undefined);
+    return () => {
+      vigente = false;
+    };
+  }, []);
+  return r;
+}
+
+/** Las cifras del estudio: cada una con el archivo del que sale o el comando que falta ejecutar. */
+export function Cifras() {
+  const r = useResumen();
+  const cifras = r?.cifras ?? [];
+  const barra = r?.reparto
+    ? ([["verde", P.r_verde], ["amarillo", P.r_amarillo], ["rojo", P.r_rojo]] as const).map(
+        ([c, nombre]) => [c, nombre, r.reparto![c]] as const,
+      )
+    : [];
   return (
-    <section className="registrado" aria-labelledby="titulo-registrado">
-      <h2 id="titulo-registrado">{P.registrado_titulo}</h2>
-      <p className="registrado__nota">{P.registrado_nota}</p>
-      <dl className="cifras">
-        {[[P.r_notas, P.r_notas_texto], [P.r_sin, P.r_sin_texto], [P.r_eventos, P.r_eventos_texto]].map(([n, texto]) => (
-          <div key={n}>
-            <dt>{n}</dt>
-            <dd>{texto}</dd>
+    <section className="registrado" aria-labelledby="titulo-cifras">
+      <h2 id="titulo-cifras">{P.cifras_titulo}</h2>
+      <p className="registrado__nota">
+        {cifras.length ? llenar(P.cifras_generadas, { fecha: fechaCorta(r!.generado.slice(0, 10)) }) : P.sin_resumen}
+      </p>
+      {cifras.length > 0 && (
+        <div className="tabla-pruebas" role="region" aria-labelledby="titulo-cifras" tabIndex={0}>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{P.col_cifra}</th>
+                <th scope="col">{P.col_valor}</th>
+                <th scope="col">{P.col_sale}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cifras.map((c) => (
+                <tr key={c.id}>
+                  <th scope="row">{c.nombre}</th>
+                  <td>
+                    {c.valor === null ? (
+                      <span className="falta">{llenar(P.sin_dato, { comando: c.comando })}</span>
+                    ) : (
+                      <>
+                        <b className="cifra">{c.valor}</b> {c.detalle}
+                      </>
+                    )}
+                  </td>
+                  <td className="codigo">{c.archivo}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      {barra.length > 0 && (
+        <>
+          <h3>{P.r_barra}</h3>
+          <div className="reparto" aria-hidden="true">
+            {barra.map(([c, , n]) => <i key={c} className={`reparto--${c}`} style={{ flexGrow: n }} />)}
           </div>
-        ))}
-      </dl>
-      <h3>{P.r_barra}</h3>
-      <div className="reparto" aria-hidden="true">
-        {barra.map(([c, , n]) => <i key={c} className={`reparto--${c}`} style={{ flexGrow: Number(n) }} />)}
-      </div>
-      <ul className="reparto__leyenda">
-        {barra.map(([c, nombre, n]) => (
-          <li key={c}><i className={`reparto--${c}`} aria-hidden="true" />{nombre}: <b>{n}</b></li>
-        ))}
-      </ul>
-      <p className="registrado__nota">{P.r_barra_nota}</p>
-      <p>{P.r_youtube}</p>
-      <p>{P.r_modelo}</p>
+          <ul className="reparto__leyenda">
+            {barra.map(([c, nombre, n]) => (
+              <li key={c}><i className={`reparto--${c}`} aria-hidden="true" />{nombre}: <b>{n}</b></li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
@@ -47,6 +87,7 @@ const corta = (iso: string) => fechaCorta(iso.slice(0, 10)).replace(/ \d{4}$/, "
 export function ComoFunciona() {
   const [mapa, setMapa] = useState<DatosMapa | null>(null);
   const [al, setAl] = useState<Actualizacion | null>(null);
+  const resumen = useResumen();
   useEffect(() => {
     let vigente = true;
     api.mapa().then((d) => vigente && d?.disponible && setMapa(d), () => undefined);
@@ -63,7 +104,15 @@ export function ComoFunciona() {
       return a && n !== undefined ? llenar(plantilla, { avisos: n, fecha: corta(a), hora: a.slice(11, 16) }) : "";
     }
     if (i === 1) return al?.enfen ? llenar(plantilla, { numero: al.enfen.numero, fecha: corta(al.enfen.fecha) }) : "";
-    return plantilla;
+    // noticias y YouTube: las cifras del resumen o, si faltan, el comando que las genera
+    if (!resumen) return "";
+    const claves = i === 2 ? ["leidas", "nino"] : ["videos"];
+    const halladas = claves.map((k) => resumen.cifras?.find((c) => c.id === k));
+    const sin = halladas.find((c) => !c || c.valor === null);
+    if (sin !== undefined || halladas.includes(undefined)) {
+      return llenar(P.sin_dato, { comando: sin?.comando ?? "python -m radar.app.resumen" });
+    }
+    return llenar(plantilla, Object.fromEntries(halladas.map((c) => [c!.id, c!.valor!])));
   };
   const columnas = [
     [P.col_llega, "llega"], [P.col_captura, "captura"], [P.col_queda, "queda"],
@@ -76,7 +125,11 @@ export function ComoFunciona() {
         {P.fuentes.map((f, i) => (
           <li key={f.nombre}>
             <h3>{f.nombre}</h3>
-            {vivo(i, f.dato) && <p className="fuentes__dato">{vivo(i, f.dato)}</p>}
+            {vivo(i, f.dato) && (
+              <p className={vivo(i, f.dato).startsWith(P.sin_dato.split("{")[0]) ? "fuentes__dato falta" : "fuentes__dato"}>
+                {vivo(i, f.dato)}
+              </p>
+            )}
             <dl>
               {columnas.map(([rotulo, k]) => (
                 <div key={k}>
@@ -117,7 +170,7 @@ export function Pruebas() {
     <section className="registrado" id="pruebas" aria-labelledby="titulo-pruebas">
       <h2 id="titulo-pruebas">{M.registrado_titulo}</h2>
       <p className="registrado__nota">{M.registrado_nota}</p>
-      {tarjetas.length ? (
+      {tarjetas.length > 0 && (
         <ul className="validacion">
           {tarjetas.map((t) => (
             <li key={t.titulo} className={t.pasa ? "pasa" : "no-pasa"}>
@@ -160,29 +213,29 @@ export function Pruebas() {
             </li>
           ))}
         </ul>
-      ) : (
-        <div className="tabla-pruebas" role="region" aria-labelledby="titulo-pruebas" tabIndex={0}>
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{M.col_parte}</th>
-                <th scope="col">{M.col_resultado}</th>
-                <th scope="col">{M.col_pide}</th>
-                <th scope="col">{M.pasa}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {M.pruebas.map(([parte, resultado, pide, pasa]) => (
-                <tr key={parte}>
-                  <th scope="row">{parte}</th>
-                  <td>{resultado}</td>
-                  <td>{pide}</td>
-                  <td className={pasa === "si" ? "ok" : "no"}>{pasa === "si" ? M.pasa : M.no_pasa}</td>
+      )}
+      {!!d?.faltan?.length && (
+        <details className="plegado" open={!tarjetas.length}>
+          <summary>{llenar(M.sin_resultados, { n: d.faltan.length })}</summary>
+          <div className="tabla-pruebas" role="region" aria-labelledby="titulo-pruebas" tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{M.col_parte}</th>
+                  <th scope="col">{M.col_comando}</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {d.faltan.map((f) => (
+                  <tr key={f.titulo}>
+                    <th scope="row">{f.titulo}</th>
+                    <td className="codigo">{f.comando}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       )}
       {!!d?.limitaciones?.length && (
         <details className="plegado">
