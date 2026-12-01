@@ -31,16 +31,26 @@ def ruta_zona(clave):
 def avisos_de_hoy(fecha, macroregion):
     """Avisos que tocan algún distrito de la macro-región en la fecha (hoy o un día siguiente), con su nivel más alto.
 
-    None si la fecha ya pasó o si el mapa no se actualizó hoy: quien llama usa entonces su propio corpus."""
+    None si la fecha ya pasó o si el mapa no se actualizó hoy ni ayer: quien llama usa entonces su propio corpus."""
+    departamentos = {d for d, m in vo.macroregiones().items() if m == macroregion}
+    return _avisos_en(fecha, departamentos)
+
+
+def avisos_del_departamento(fecha, departamento):
+    """Lo mismo que avisos_de_hoy, para un solo departamento."""
+    return _avisos_en(fecha, {departamento})
+
+
+def _avisos_en(fecha, departamentos):
     ahora = dt.datetime.now(config.LIMA)
     guardado = leer_json(config.ARCHIVO_MONITOREO)
     hoy = ahora.date().isoformat()
     if not guardado or fecha < hoy:
         return None
-    al_dia = all(guardado["fuentes"].get(f, {}).get("ok", "")[:10] == hoy for f in ("avisos", "zonas"))
+    ayer = (ahora.date() - dt.timedelta(days=1)).isoformat()
+    al_dia = all(guardado["fuentes"].get(f, {}).get("ok", "")[:10] >= ayer for f in ("avisos", "zonas"))
     if not al_dia:
         return None
-    departamentos = {d for d, m in vo.macroregiones().items() if m == macroregion}
     indices = [i for i, x in enumerate(vo.distritos()) if x[0] in departamentos]
     momento, salida = ahora.strftime("%Y-%m-%dT%H:%M:%S"), []
     for a in guardado["avisos"]:

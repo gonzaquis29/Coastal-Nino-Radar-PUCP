@@ -4,13 +4,16 @@ import type { Interes, Macroregion, Resultado as R } from "../api/tipos";
 import { Enlace } from "../App";
 import { AvisoError } from "../componentes/Aviso";
 import { Cita } from "../componentes/Cita";
-import { AvisosZona, PanelZona } from "../componentes/PanelZona";
+import { PanelZona } from "../componentes/PanelZona";
 import { QueHacer } from "../componentes/QueHacer";
 import { magnitudDelMensaje, Resultado } from "../componentes/Resultado";
-import { useConsulta, useZona } from "../ganchos";
+import { useConsulta } from "../ganchos";
 import { registrar } from "../registro/registro";
 import { hoy, llenar, T } from "../textos";
 import { Proposito } from "../componentes/Proposito";
+import { nombreDe, SelectorLugar, useLugar } from "../componentes/Lugar";
+import { frase, titulo as nombreBonito } from "../mapa/datos";
+import { avisosConZona, avisosDe, type Eleccion, indices } from "../mapa/zona";
 
 // Sin `field-sizing: content` (Firefox y Safari), el cuadro crece con el texto hasta el máximo del CSS (sección 15)
 function crecer(el: HTMLTextAreaElement) {
@@ -21,7 +24,6 @@ function crecer(el: HTMLTextAreaElement) {
 
 const LARGO_MAXIMO = 20_000;
 const LARGO_ENLACE = 1500; // lo que viaja en el fragmento # del enlace compartido
-const ZONAS = Object.entries(T.macroregiones) as [Macroregion, string][];
 
 /** El texto compartido viaja en el fragmento #t=…, que el navegador no envía al servidor (D6). */
 function textoDelEnlace(): string {
@@ -50,17 +52,18 @@ const PUEDE = [
 ];
 
 export default function Verificar() {
-  const [zona, setZona] = useZona();
+  const { lugar, elegir, lugares, mapa, macro } = useLugar();
+  // la comparación con el ENFEN es la misma en todo el país; la zona solo cambia los consejos y los avisos
+  const zona: Macroregion = macro ?? "lima";
+  const sitio = nombreDe(lugar);
   const [previa] = useState(() => (textoDelEnlace() ? null : memoria));
   const [texto, setTexto] = useState(() => textoDelEnlace() || previa?.texto || "");
   const [fecha, setFecha] = useState(() => previa?.fecha ?? hoy());
   const [otraFecha, setOtraFecha] = useState(() => !!previa && previa.fecha !== hoy());
-  const [faltaZona, setFaltaZona] = useState(false);
   const [vacio, setVacio] = useState(false);
   const [copiado, setCopiado] = useState(false);
   const titulo = useRef<HTMLHeadingElement>(null);
   const cuadro = useRef<HTMLTextAreaElement>(null);
-  const zonaRef = useRef<HTMLDivElement>(null);
   const idAyuda = useId();
   const idFecha = useId();
 
@@ -91,15 +94,14 @@ export default function Verificar() {
     memoria = null;
     setCopiado(false);
   };
-  const cambiarZona = (z: Macroregion) => {
-    if (z !== zona) olvidar();
-    setFaltaZona(false);
-    setZona(z);
+  const cambiarLugar = (e: Eleccion) => {
+    olvidar();
+    elegir(e);
   };
 
   const { ejecutar: pedirEstado } = estado;
   useEffect(() => {
-    if (zona) pedirEstado(zona, fecha || hoy());
+    pedirEstado(zona, fecha || hoy());
   }, [zona, fecha, pedirEstado]);
 
   const verificar = useCallback(
@@ -113,11 +115,6 @@ export default function Verificar() {
         cuadro.current?.focus();
         return;
       }
-      if (!zona) {
-        setFaltaZona(true);
-        zonaRef.current?.querySelector("button")?.focus();
-        return;
-      }
       setVacio(false);
       setCopiado(false);
       const f = fecha || hoy();
@@ -128,7 +125,7 @@ export default function Verificar() {
         evento: "verificar",
         tipo_resultado: r.tipo,
         resultado: r.nivel ?? undefined,
-        macroregion: zona,
+        macroregion: macro ?? undefined,
         palabras: r.palabras,
       });
       requestAnimationFrame(() => {
@@ -136,7 +133,7 @@ export default function Verificar() {
         titulo.current?.focus({ preventScroll: true });
       });
     },
-    [texto, zona, fecha, resultado],
+    [texto, zona, macro, fecha, resultado],
   );
 
   const cambiarInteres = useCallback(
@@ -178,6 +175,9 @@ export default function Verificar() {
 
   const r = resultado.datos;
   const fueraDeTema = r?.tipo === "fuera_de_tema";
+  const delLugar = mapa && lugares.length
+    ? avisosDe(avisosConZona(mapa, hoy()), indices(lugares, lugar.dep, lugar.prov, lugar.dist))
+    : null;
   const tituloOficial = (fecha || hoy()) === hoy() ? T.verificar.oficial_hoy : T.verificar.oficial_fecha;
   return (
     <div className="pantalla">
@@ -185,16 +185,12 @@ export default function Verificar() {
       <div className="revisar">
         <div className="revisar__principal">
           <form className="cuadro" onSubmit={verificar} noValidate aria-labelledby="titulo-mensaje">
-            <div className="paso" ref={zonaRef} role="group" aria-labelledby="titulo-paso-zona">
+            <div className="paso" role="group" aria-labelledby="titulo-paso-zona">
               <h2 id="titulo-paso-zona" className="paso__titulo">{T.verificar.paso_zona}</h2>
-              <div className="segmentos">
-                {ZONAS.map(([id, nombre]) => (
-                  <button key={id} type="button" aria-pressed={zona === id} onClick={() => cambiarZona(id)}>
-                    {nombre}
-                  </button>
-                ))}
-              </div>
-              {faltaZona && <p className="cuadro__ayuda cuadro__ayuda--error" role="alert">{T.verificar.falta_zona}</p>}
+              <SelectorLugar lugar={lugar} lugares={lugares} elegir={cambiarLugar} />
+              <p className="cuadro__ayuda">
+                {macro ? llenar(T.verificar.en_zona, { lugar: nombreBonito(lugar.dep), zona: T.macroregiones[macro] }) : T.verificar.sin_zona}
+              </p>
             </div>
             <div className="paso">
               <h2 id="titulo-mensaje" className="paso__titulo">{T.verificar.paso_mensaje}</h2>
@@ -301,7 +297,7 @@ export default function Verificar() {
               <div className={resultado.cargando ? "respuesta atenuado" : "respuesta"}>
                 <Resultado r={r} ref={titulo} />
 
-                {r.oficial_cercano && (
+                {r.oficial_cercano && !r.oficial_cercano.texto.trim().endsWith(":") && (
                   <section className="bloque" aria-labelledby="titulo-oficial">
                     <h2 id="titulo-oficial">{T.verificar.oficial_titulo}</h2>
                     <p className="bloque__ayuda">{T.verificar.oficial_ayuda}</p>
@@ -309,7 +305,7 @@ export default function Verificar() {
                   </section>
                 )}
 
-                {!fueraDeTema && <QueHacer q={r.que_hacer} cambiarInteres={cambiarInteres} cargando={interesConsulta.cargando} />}
+                {!fueraDeTema && macro && <QueHacer q={r.que_hacer} cambiarInteres={cambiarInteres} cargando={interesConsulta.cargando} />}
 
                 <div className="compartir">
                   {!fueraDeTema && (
@@ -352,19 +348,30 @@ export default function Verificar() {
 
         <aside className="revisar__oficial" aria-label={tituloOficial}>
           <h2 className="paso__titulo">{tituloOficial}</h2>
-          {zona ? (
-            <>
-              <PanelZona estado={estado.datos} zona={zona} cambiarZona={cambiarZona} magnitudMensaje={magnitudDelMensaje(r)} />
-              {estado.error && <AvisoError tipo={estado.error} reintentar={() => pedirEstado(zona, fecha || hoy())} />}
-              <AvisosZona estado={estado.datos} />
-              <p className="hoy__mapa">
-                <Enlace href="/mapa" className="boton boton--sutil">{T.mapa.enlace_hoy}</Enlace>
-                <small>{T.mapa.enlace_hoy_ayuda}</small>
-              </p>
-            </>
-          ) : (
-            <p className="revisar__nada">{T.verificar.oficial_sin_zona}</p>
-          )}
+          <PanelZona estado={estado.datos} lugar={sitio} magnitudMensaje={magnitudDelMensaje(r)} />
+          {estado.error && <AvisoError tipo={estado.error} reintentar={() => pedirEstado(zona, fecha || hoy())} />}
+          {(fecha || hoy()) === hoy() ? (
+            <div className="avisos-lugar">
+              <h3>{llenar(T.verificar.avisos_lugar, { lugar: sitio })}</h3>
+              {delLugar && delLugar.length === 0 && <p className="revisar__nada">{T.verificar.sin_avisos_lugar}</p>}
+              <ul>
+                {delLugar?.map(({ a, n }) => (
+                  <li key={a.numero}>
+                    <span className={`marca-nivel n${n}`} aria-hidden="true">{T.zona[`letra_${n}` as "letra_4"]}</span>
+                    <span>
+                      <span className="solo-lectores">{T.zona[`aviso_${n}` as "aviso_4"]}: </span>
+                      {frase(a.titulo)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : <p className="revisar__nada">{T.verificar.avisos_solo_hoy}</p>}
+          <p className="hoy__mapa">
+            <Enlace href="/mapa" className="boton boton--sutil">
+              {llenar(T.verificar.ver_en_mapa, { lugar: sitio })}
+            </Enlace>
+          </p>
         </aside>
       </div>
     </div>

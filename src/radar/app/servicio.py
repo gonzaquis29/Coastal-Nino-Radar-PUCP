@@ -16,8 +16,9 @@ from radar.agente import agente, herramientas
 from radar.analitica import recomendador
 from radar.app import textos as tx
 from radar.comun import dominio
-from radar.comun.archivos import filas_csv, leer_csv
+from radar.comun.archivos import filas_csv, leer_csv, leer_json
 from radar.monitoreo import servicio as monitoreo
+from radar.monitoreo import vocabulario
 from radar.nlp import afirmaciones as af
 from radar.nlp import discrepancia, semaforo, temporalidad
 from radar.oficial import enfen
@@ -330,7 +331,7 @@ class Servicio:
 
     # ------------------------------------------------ Preguntar
 
-    def preguntar(self, consulta, fecha, macroregion, interes=None):
+    def preguntar(self, consulta, fecha, macroregion, interes=None, departamento=None):
         perfil = {"macroregion": macroregion, "interes": interes or INTERES_POR_DEFECTO}
         r = agente.responder(consulta, hoy=fecha, perfil=perfil)
         citas = []
@@ -339,15 +340,17 @@ class Servicio:
             citas.append({"cita": c["cita"], "parrafo": c["parrafo"], "fuente": c["fuente"], "comunicado": doc,
                           "url": doc["url"] if doc else self._url_aviso(c["documento"])})  # fmt: skip
         p = r["parametros"]
-        texto = self.texto_de_respuesta(r, p) if r["herramienta"] != agente.FUERA else r["texto"]
+        lugar = lugar_de_la_pregunta(consulta, departamento)
+        texto = self.texto_de_respuesta(r, p, lugar) if r["herramienta"] != agente.FUERA else r["texto"]
         return {"herramienta": r["herramienta"], "texto": texto, "citas": citas,
                 "entendido": {"fecha": p["fecha"], "fecha_texto": fecha_texto(p["fecha"]),
                               "macroregion": p["macroregion"],
-                              "macroregion_texto": tx.MACROREGIONES.get(p["macroregion"], p["macroregion"]),
+                              "macroregion_texto": nombre_departamento(lugar) if lugar
+                              else tx.MACROREGIONES.get(p["macroregion"], p["macroregion"]),
                               "interes": p["interes"],
                               "interes_texto": tx.INTERESES.get(p["interes"], "")}}  # fmt: skip
 
-    def texto_de_respuesta(self, r, p):
+    def texto_de_respuesta(self, r, p, lugar=None):
         """La respuesta del agente en palabras simples (radar.app.textos), con fechas largas y sin ids."""
         t, fecha = tx.PREGUNTAR, fecha_texto(p["fecha"])
         region = tx.MACROREGIONES.get(p["macroregion"], p["macroregion"])
@@ -359,8 +362,11 @@ class Servicio:
             partes = [t["estado"].format(fecha=fecha, estado=c["estado"], numero=c["numero"], emision=c["fecha_texto"])]
             if c["magnitud"]:
                 partes.append(t["magnitud"].format(magnitud=c["magnitud"]))
+            del_lugar = monitoreo.avisos_del_departamento(p["fecha"], lugar) if lugar else None
+            if del_lugar is not None:
+                region = nombre_departamento(lugar)
             avisos = "\n".join(t["aviso"].format(numero=a["numero"], titulo=a["titulo"].lower(), nivel=a["nivel"])
-                               for a in e["avisos"])  # fmt: skip
+                               for a in (e["avisos"] if del_lugar is None else del_lugar))  # fmt: skip
             partes.append(t["avisos"].format(region=region, avisos=avisos) if avisos
                           else t["sin_avisos"].format(region=region))  # fmt: skip
             return " ".join(partes)
@@ -368,7 +374,10 @@ class Servicio:
             return t["buscar" if r["citas"] else "buscar_sin"].format(fecha=fecha)
         if r["herramienta"] == "recomendar":
             interes = tx.INTERESES.get(p["interes"], p["interes"]).lower()
-            return t["recomendar"].format(interes=interes, region=region, fecha=fecha)
+            sin_zona = lugar and vocabulario.macroregiones().get(lugar) not in tx.MACROREGIONES
+            plantilla = t["recomendar_sin_zona" if sin_zona else "recomendar"]
+            return plantilla.format(interes=interes, region=region, fecha=fecha,
+                                    lugar=nombre_departamento(lugar) if lugar else "")  # fmt: skip
         d = r.get("datos") or {}
         if d.get("origen") == "reglas":
             texto = t[f"medir_{d['color']}"]
@@ -381,6 +390,37 @@ class Servicio:
     def _url_aviso(self, doc_id):
         aviso = self.corpus.avisos.get(doc_id)
         return aviso["url"] if aviso else None
+
+
+def nombre_departamento(departamento):
+    """'MADRE DE DIOS' -> 'Madre de Dios', con tildes."""
+    nombre = departamento.title().replace(" De ", " de ")
+    return tx.CON_TILDE.get(nombre, nombre)
+
+
+def lugar_de_la_pregunta(consulta, elegido):
+    """El departamento del que se habla: el que nombra la pregunta (si es uno) o el elegido en la pantalla, salvo que
+    la pregunta nombre otra zona («costa norte», «Lima»)."""
+    nombrados = vocabulario.departamentos_nombrados(consulta)
+    if len(nombrados) == 1:
+        return nombrados[0]
+    macroregiones = vocabulario.macroregiones()
+    if elegido not in macroregiones:
+        return None
+    return elegido if agente.macroregion_de(consulta) in (None, macroregiones[elegido]) else None
+
+
+def actualizacion(hoy):
+    """Qué tan reciente es cada dato que se muestra: la descarga del mapa y el último comunicado del ENFEN."""
+    guardado = leer_json(config.ARCHIVO_MONITOREO) or {}
+    fuentes = guardado.get("fuentes", {})
+    oficiales = [c for c in leer_csv(config.DIR_OFICIAL / "comunicados.csv")
+                 if c["tipo"] == "oficial" and c["fecha_emision"] <= hoy]  # fmt: skip
+    c = max(oficiales, key=lambda c: c["fecha_emision"], default=None)
+    enfen_ = c and {"numero": int(c["numero"]), "fecha": c["fecha_emision"], "proximo": c["proximo_anunciado"],
+                    "atrasado": bool(c["proximo_anunciado"]) and c["proximo_anunciado"] < hoy}  # fmt: skip
+    return {"actualizado": guardado.get("actualizado", ""), "enfen": enfen_,
+            "fallos": sorted(k for k, f in fuentes.items() if f.get("error"))}  # fmt: skip
 
 
 @functools.cache

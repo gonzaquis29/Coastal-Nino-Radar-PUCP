@@ -7,6 +7,7 @@ import "@fontsource/figtree/latin-700.css";
 import App from "./App";
 import "./estilos/app.css";
 import "./estilos/sobrio.css";
+import "./estilos/comunes.css";
 
 createRoot(document.getElementById("raiz")!).render(
   <StrictMode>

@@ -77,6 +77,10 @@ def crear(cargar=True):
     def salud():
         return ESTADO
 
+    @app.get("/api/actualizacion")
+    def actualizacion():
+        return servicio.actualizacion(hoy())
+
     @app.get("/api/estado")
     def estado(macroregion: esquemas.Macroregion = "lima",
                fecha: str | None = Query(default=None, pattern=esquemas.FECHA)):  # fmt: skip
@@ -92,7 +96,7 @@ def crear(cargar=True):
     def preguntar(pedido: esquemas.PedidoPreguntar):
         with CANDADO_MODELOS:
             return servicio.servicio().preguntar(pedido.consulta, pedido.fecha or hoy(), pedido.macroregion,
-                                                 pedido.interes)  # fmt: skip
+                                                 pedido.interes, pedido.departamento)  # fmt: skip
 
     @app.get("/api/panorama/{seccion}")
     def panorama(seccion: esquemas.Seccion, desde: str | None = Query(default=None, pattern=esquemas.FECHA),

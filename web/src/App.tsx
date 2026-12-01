@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { GlosarioProvider, useGlosario } from "./componentes/Glosario";
 import { Marca } from "./componentes/Marca";
+import { Frescura } from "./componentes/Frescura";
 import Preguntar from "./pantallas/Preguntar";
 import Verificar from "./pantallas/Verificar";
 import { type Pantalla, vista } from "./registro/registro";
@@ -119,6 +120,7 @@ export default function App() {
               </Enlace>
             ))}
           </nav>
+          <Frescura />
           <div className="cabecera__extra" id="cabecera-extra">
             {pantalla !== "mapa" && <BotonGlosario />}
           </div>

@@ -11,8 +11,10 @@ import { frase, type Lugar, macroregionDe, sinTildes, titulo } from "../mapa/dat
 import { type Coleccion, VERSION_MAPA } from "../mapa/geometria";
 import { type Base, MapaZona, type Provincias } from "../mapa/MapaZona";
 import {
-  aRuta, avisosConZona, avisosDe, deRuta, diasDe, type Eleccion, indices, type Medida, nivel, porZona, unicos, zonaElegida,
+  aRuta, avisosConZona, avisosDe, deRuta, diasDe, type Eleccion, indices, type Medida, medidasDe, nivel, porRegion, regionElegida, regionesDe,
+  unicos,
 } from "../mapa/zona";
+import { DATOS_NUEVOS } from "../componentes/Frescura";
 import { llenar, T } from "../textos";
 
 const Z = T.zona;
@@ -77,6 +79,11 @@ export default function MiZona() {
       .catch((e) => setError((e as { tipo?: TipoError }).tipo ?? "error"));
   }, []);
   useEffect(cargar, [cargar]);
+  // cuando el equipo baja avisos nuevos, la pantalla se actualiza sin perder el lugar elegido
+  useEffect(() => {
+    window.addEventListener(DATOS_NUEVOS, cargar);
+    return () => window.removeEventListener(DATOS_NUEVOS, cargar);
+  }, [cargar]);
   if (error) return <div className="envoltura"><AvisoError tipo={error} reintentar={cargar} /></div>;
   if (sinDatos) return <p className="envoltura">{T.mapa.sin_datos}</p>;
   if (!cargado) return <p className="cargando envoltura">{T.comun.cargando}</p>;
@@ -204,9 +211,10 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
   const top = lista.filter((x) => x.n === max);
   const causas = [...new Set(top.map((x) => peligro(x.a.peligro)))].join(` ${Z.y} `);
   const queTocan = (i: number) => porDia[i].filter(({ z }) => ids.some((k) => Number(z.distritos[k] ?? 0) > 0));
-  const zonas = e.dep ? porZona(queTocan(e.dia), DIAS[e.dia], e.dep) : {};
-  const zona = zonaElegida(zonas, e.dep, zonaCifras);
-  const datos = max ? (zonas[zona] ?? {}) : {};
+  const cifrasDia = e.dep ? porRegion(queTocan(e.dia), DIAS[e.dia], e.dep) : {};
+  const region = e.dep ? regionElegida(cifrasDia, e.dep, zonaCifras) : "Costa";
+  const datos = cifrasDia[region] ?? {};
+  const anunciadas = new Set(queTocan(e.dia).flatMap(({ a }) => medidasDe(a)));
   const principal = (["maxima", "lluvia", "minima", "viento"] as Medida[]).find((k) => datos[k]);
   const peligros = new Set(lista.map((x) => x.a.peligro));
   const consejos = e.dep
@@ -217,13 +225,13 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
       .slice(0, 3)
     : [];
   const tres = DIAS.map((x, i) => {
-    const z = e.dep ? (porZona(queTocan(i), x, e.dep)[zona] ?? {}) : {};
-    // «a a b» solo si el aviso trae mínima y máxima; con una sola se dice cuál es
+    const z = e.dep ? (porRegion(queTocan(i), x, e.dep)[region] ?? {}) : {};
+    // «a a b» solo si hay mínima y máxima; con una sola se dice cuál es
     const texto = z.minima && z.maxima
-      ? llenar(Z.rango, { bajo: z.minima[0], alto: z.maxima[1] ?? z.maxima[0] })
-      : z.maxima ? llenar(Z.max_rango, { a: valor(z.maxima, "") })
-      : z.minima ? llenar(Z.min_rango, { a: valor(z.minima, "") })
-      : z.lluvia ? valor(z.lluvia, UNIDAD.lluvia) : "";
+      ? llenar(Z.rango, { bajo: z.minima.valor[0], alto: z.maxima.valor[1] ?? z.maxima.valor[0] })
+      : z.maxima ? llenar(Z.max_rango, { a: valor(z.maxima.valor, "") })
+      : z.minima ? llenar(Z.min_rango, { a: valor(z.minima.valor, "") })
+      : z.lluvia ? valor(z.lluvia.valor, UNIDAD.lluvia) : "";
     return { n: nivel(porDia[i], ids), texto };
   });
   const sitio = e.dist ? titulo(e.dist) : e.prov ? titulo(e.prov) : e.dep ? titulo(e.dep) : Z.peru;
@@ -293,10 +301,7 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
   return (
     <div className="mz">
       {cabecera && createPortal(
-        <>
-          <div className="mz-estado"><b>{Z.actualizados}</b>{`${corta(d.actualizado)}, ${d.actualizado.slice(11, 16)}`}</div>
-          <button type="button" className="mz-icono" aria-label={T.comun.ayuda} title={T.comun.ayuda} onClick={() => guia.current?.showModal()}>?</button>
-        </>,
+        <button type="button" className="mz-icono" aria-label={T.comun.ayuda} title={T.comun.ayuda} onClick={() => guia.current?.showModal()}>?</button>,
         cabecera,
       )}
 
@@ -318,14 +323,13 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
         </div>
 
         {max > 0 && !e.dep && <div className="parte"><p className="nota">{Z.elige_cifras}</p></div>}
-        {max > 0 && e.dep && !zona && <div className="parte"><p className="nota">{Z.sin_cifras}</p></div>}
-        {max > 0 && zona && (
+        {max > 0 && e.dep && (
           <div className="parte">
             <div className="titulo">
               <h2>{Z.valores}</h2>
               <div className="zonas-sel" role="group" aria-label={Z.zona_cifras}>
-                {Object.keys(zonas).map((z) => (
-                  <button key={z} type="button" aria-pressed={z === zona} onClick={() => setZonaCifras(z)}>{z}</button>
+                {regionesDe(e.dep).map((r) => (
+                  <button key={r} type="button" aria-pressed={r === region} onClick={() => setZonaCifras(r)}>{r}</button>
                 ))}
               </div>
             </div>
@@ -335,14 +339,17 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
                   const x = datos[m];
                   return (
                     <tr key={m}>
-                      <th scope="row">{ROTULO[m]}</th>
-                      {x ? <td className={m === principal ? "grande" : undefined}>{valor(x, UNIDAD[m])}</td> : <td className="nada">{Z.sin_cifra}</td>}
+                      <th scope="row">
+                        {ROTULO[m]}
+                        {x && <small>{llenar(Z.origen_cifra, { numero: x.aviso, zona: x.zona.charAt(0).toLowerCase() === "c" || /^(Costa|Sierra|Selva)/.test(x.zona) ? x.zona.charAt(0).toLowerCase() + x.zona.slice(1) : x.zona })}</small>}
+                      </th>
+                      {x ? <td className={m === principal ? "grande" : undefined}>{valor(x.valor, UNIDAD[m])}</td> : <td className="nada">{anunciadas.has(m) ? Z.sin_cifra : Z.sin_aviso_medida}</td>}
                     </tr>
                   );
                 })}
               </tbody>
             </table>
-            <p className="menor">{llenar(Z.valen_zona, { zona: zona.charAt(0).toLowerCase() + zona.slice(1), sitio })}</p>
+            <p className="menor">{llenar(Z.cifras_nota, { sitio })}</p>
           </div>
         )}
 

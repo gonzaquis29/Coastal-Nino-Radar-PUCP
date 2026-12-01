@@ -64,42 +64,93 @@ export const avisosDe = (delDia: ConZona, ids: number[]) =>
     .filter((x) => x.n)
     .sort((x, y) => y.n - x.n);
 
-/** Cifras del pronóstico de un día, copiadas del texto del aviso. Se descartan los rangos invertidos. */
-export function cifras(texto: string, iso: string): Cifra[] {
+/** La parte del aviso que habla de ese día ('' si no lo nombra). */
+function tramoDelDia(texto: string, iso: string): string {
   const marcas = [...texto.matchAll(/El (?:lunes|martes|miércoles|jueves|viernes|sábado|domingo) 0?(\d{1,2}) de \p{L}+,? se (?:prevén?|esperan?)/gu)];
   const k = marcas.findIndex((m) => +m[1] === +iso.slice(8, 10));
-  if (k < 0) return [];
-  const tramo = texto.slice(marcas[k].index, marcas[k + 1]?.index ?? undefined).split("Fecha:")[0];
+  if (k < 0) return "";
+  return texto.slice(marcas[k].index, marcas[k + 1]?.index ?? undefined).split("Fecha:")[0];
+}
+
+/** Cifras del pronóstico de un día, copiadas del texto del aviso. Se descartan los rangos invertidos. */
+export function cifras(texto: string, iso: string): Cifra[] {
   const patron =
     /(?:entre|cercan[oa]s a(?: los)?|, de| y de) (\d+(?:\.\d+)?)(?: ?(?:°C|mm\/día|km\/h))?(?: y (?:valores )?(\d+(?:\.\d+)?))? ?(°C|mm\/día|km\/h) en la ((?:costa|sierra|selva)[^.,]*?)(?=,| y (?:valores|registros|entre|de \d)|\.(?:\s|$))/g;
-  return [...tramo.matchAll(patron)].filter((m) => !m[2] || +m[1] <= +m[2]).map((m) => [mayus(m[4]), m[1], m[2] ?? null, m[3]]);
+  return [...tramoDelDia(texto, iso).matchAll(patron)].filter((m) => !m[2] || +m[1] <= +m[2]).map((m) => [mayus(m[4]), m[1], m[2] ?? null, m[3]]);
 }
 
 const medidaDe = (a: AvisoMapa, u: string): Medida =>
   u === "mm/día" ? "lluvia" : u === "km/h" ? "viento" : /nocturna|descenso/i.test(a.titulo) ? "minima" : "maxima";
 
+/** Las medidas que trae un aviso por lo que anuncia, aunque no dé cifras. */
+export function medidasDe(a: AvisoMapa): Medida[] {
+  if (a.peligro === "lluvias") return ["lluvia"];
+  if (a.peligro === "viento") return ["viento"];
+  if (a.peligro === "calor" || a.peligro === "frio") return [/nocturna|descenso/i.test(a.titulo) ? "minima" : "maxima"];
+  return [];
+}
+
 const rumbo = (dep: string) => (!dep ? "" : NORTE.includes(dep) ? "norte" : SUR.includes(dep) ? "sur" : "centro");
 
-/** { zona: { medida: [desde, hasta] } } con lo que dicen los avisos del día. Valen para una zona, nunca para un distrito. */
-export function porZona(delDia: ConZona, dia: string, dep: string): Record<string, Partial<Record<Medida, [string, string | null]>>> {
+/** Cifras que el aviso da por departamento («… mm/día en Arequipa, y … en Moquegua y Tacna»). */
+export function cifrasPorDepartamento(texto: string, iso: string): Cifra[] {
+  const patron =
+    /(?:entre|cercan[oa]s a(?: los)?) (\d+(?:\.\d+)?)(?: ?(?:°C|mm\/día|km\/h))?(?: y (\d+(?:\.\d+)?))? ?(°C|mm\/día|km\/h) en ((?:\p{Lu}\p{L}+(?: de Dios| Martín| Libertad)?)(?:(?:, | y )\p{Lu}\p{L}+(?: de Dios| Martín| Libertad)?)*)/gu;
+  return [...tramoDelDia(texto, iso).matchAll(patron)]
+    .filter((m) => !m[2] || +m[1] <= +m[2])
+    .flatMap((m) => m[4].split(/, | y /).map((nombre): Cifra => [nombre, m[1], m[2] ?? null, m[3]]));
+}
+
+export type Region = "Costa" | "Sierra" | "Selva";
+export interface Dato {
+  valor: [string, string | null];
+  zona: string;
+  aviso: number;
+}
+export type PorRegion = Partial<Record<Region, Partial<Record<Medida, Dato>>>>;
+
+const sinTilde = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+
+/** Las regiones naturales del departamento. */
+export const regionesDe = (dep: string) => (["Costa", "Sierra", "Selva"] as Region[]).filter((r) => tieneRegion(dep, r));
+
+/**
+ * Lo que dicen los avisos de un día para un departamento, por región natural. Cada cifra recuerda su aviso y la zona que
+ * nombra el texto; si hay una más precisa («costa de Lima y Áncash», «Tacna»), gana a la general. Nunca son del distrito.
+ */
+export function porRegion(delDia: ConZona, dia: string, dep: string): PorRegion {
   const r = rumbo(dep);
-  const salida: Record<string, Partial<Record<Medida, [string, string | null]>>> = {};
+  const nombre = titulo(dep);
+  const salida: PorRegion = {};
+  const precisas = new Set<string>();
+  const anotar = (region: Region, m: Medida, dato: Dato, precisa: boolean) => {
+    const clave = `${region}|${m}`;
+    if (precisas.has(clave) && !precisa) return;
+    if (precisa) precisas.add(clave);
+    (salida[region] ??= {})[m] = dato;
+  };
   for (const { a } of delDia) {
     for (const [z, a1, a2, u] of cifras(a.texto, dia)) {
-      if (r && !z.includes(r) && !z.includes(titulo(dep))) continue;
-      if (dep && !tieneRegion(dep, z)) continue;
-      (salida[z] ??= {})[medidaDe(a, u)] = [a1, a2];
+      const region = z.split(" ")[0] as Region;
+      const precisa = z.includes(nombre);
+      if (!tieneRegion(dep, region) || (!precisa && !z.includes(r))) continue;
+      anotar(region, medidaDe(a, u), { valor: [a1, a2], zona: z, aviso: a.numero }, precisa);
+    }
+    const region = (["Costa", "Sierra", "Selva"] as Region[]).filter((x) => sinTilde(a.titulo).includes(x.toUpperCase()));
+    if (region.length !== 1 || !tieneRegion(dep, region[0])) continue;
+    for (const [d, a1, a2, u] of cifrasPorDepartamento(a.texto, dia)) {
+      if (sinTilde(d) === dep) anotar(region[0], medidaDe(a, u), { valor: [a1, a2], zona: d, aviso: a.numero }, true);
     }
   }
   return salida;
 }
 
-/** La zona de las cifras: la que eligió la persona o la que corresponde a la región. */
-export function zonaElegida(zonas: Record<string, unknown>, dep: string, elegida: string): string {
-  const nombres = Object.keys(zonas);
-  if (nombres.includes(elegida)) return elegida;
-  const prefiere = SELVA.includes(dep) ? "Selva" : SIERRA.includes(dep) ? "Sierra" : "Costa";
-  return nombres.find((n) => n.startsWith(prefiere)) ?? nombres[0] ?? "";
+/** La región que se muestra: la elegida, o la propia del departamento si tiene cifras, o la primera que las tenga. */
+export function regionElegida(datos: PorRegion, dep: string, elegida: string): Region {
+  const tiene = regionesDe(dep);
+  if (tiene.includes(elegida as Region)) return elegida as Region;
+  const prefiere: Region = SELVA.includes(dep) ? "Selva" : SIERRA.includes(dep) ? "Sierra" : "Costa";
+  return datos[prefiere] ? prefiere : (tiene.find((x) => datos[x]) ?? (tiene.includes(prefiere) ? prefiere : tiene[0]));
 }
 
 /** La dirección #dep/prov/dist/dia. */

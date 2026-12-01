@@ -4,7 +4,8 @@ import type { Interes, Macroregion, Respuesta } from "../api/tipos";
 import { AvisoError } from "../componentes/Aviso";
 import { Cita } from "../componentes/Cita";
 import { Enlace } from "../App";
-import { useConsulta, useZona } from "../ganchos";
+import { useConsulta } from "../ganchos";
+import { SelectorLugar, useLugar } from "../componentes/Lugar";
 import { registrar } from "../registro/registro";
 import { hoy, T } from "../textos";
 import { Proposito } from "../componentes/Proposito";
@@ -32,15 +33,15 @@ let memoria: Intercambio[] = [];
 
 /** D7: el agente en su propia pestaña, con sus citas literales y lo que entendió a la vista y editable. */
 export default function Preguntar() {
-  const [zonaGuardada, setZona] = useZona();
+  const { lugar, elegir, lugares, macro } = useLugar();
   const [consulta, setConsulta] = useState("");
   const [historia, setHistoria] = useState<Intercambio[]>(() => memoria);
   const ultimaPregunta = useRef<{ texto: string; ajustes?: Ajustes } | null>(null);
   const [enCurso, setEnCurso] = useState("");
   const previas = useRef(historia.length);
   const pedido = useConsulta(
-    (s, c: string, z: Macroregion, f: string, i?: Interes) =>
-      api.preguntar({ consulta: c, macroregion: z, fecha: f, interes: i }, s),
+    (s, c: string, z: Macroregion, f: string, i?: Interes, departamento?: string) =>
+      api.preguntar({ consulta: c, macroregion: z, fecha: f, interes: i, departamento }, s),
   );
   const ultimo = useRef<HTMLDivElement>(null);
   const idEjemplos = useId();
@@ -53,16 +54,17 @@ export default function Preguntar() {
       setEnCurso(texto);
       const r = await pedido.ejecutar(
         texto,
-        ajustes?.macroregion ?? zonaGuardada ?? "lima",
+        ajustes?.macroregion ?? macro ?? "lima",
         ajustes?.fecha ?? hoy(),
         ajustes?.interes,
+        ajustes ? undefined : lugar.dep || undefined,
       );
       if (!r) return;
       registrar({ evento: "preguntar", herramienta: r.herramienta, fuera_alcance: r.herramienta === "fuera_de_alcance" });
       setHistoria((h) => (memoria = [...h, { pregunta: texto, respuesta: r }]));
       setConsulta("");
     },
-    [pedido, zonaGuardada],
+    [pedido, macro, lugar.dep],
   );
 
   useEffect(() => {
@@ -73,7 +75,6 @@ export default function Preguntar() {
     }
   }, [historia.length]);
 
-  const zona = zonaGuardada ?? "lima";
   return (
     <div className="pantalla preguntar">
       <Proposito seccion="preguntar" />
@@ -98,16 +99,10 @@ export default function Preguntar() {
           autoComplete="off"
           onChange={(e) => setConsulta(e.target.value)}
         />
-        <label className="cuadro__zona">
-          <span>{T.preguntar.zona_respuestas}</span>
-          <select value={zona} onChange={(e) => setZona(e.target.value as Macroregion)}>
-            {ZONAS.map(([z, nombre]) => (
-              <option key={z} value={z}>
-                {nombre}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="cuadro__zona">
+          <span aria-hidden="true">{T.preguntar.zona_respuestas}</span>
+          <SelectorLugar lugar={lugar} lugares={lugares} elegir={elegir} soloRegion />
+        </div>
         <button type="submit" className="boton" disabled={pedido.cargando || !consulta.trim()}>
           {pedido.cargando ? T.preguntar.pensando : T.preguntar.boton}
         </button>
@@ -164,7 +159,7 @@ export default function Preguntar() {
                 {h.respuesta.citas.length > 0 && (
                   <div className="burbuja__citas">
                     <h3 className="burbuja__subtitulo">{T.preguntar.citas}</h3>
-                    {h.respuesta.citas.map((c) => (
+                    {h.respuesta.citas.filter((c) => !c.cita.trim().endsWith(":")).map((c) => (
                       <Cita key={c.parrafo} texto={c.cita} comunicado={c.comunicado} fuente={c.fuente} url={c.url} />
                     ))}
                   </div>

@@ -289,3 +289,22 @@ def test_panorama_hallazgos(datos):
     reaccion, coinciden, anteriores = datos.hallazgos()
     assert reaccion["valor"] == "1 de 2" and coinciden["valor"] == "50 %" and anteriores["valor"] == "1"
     assert "67 % de las 3 notas" in coinciden["texto"] and "1 comunicado atrás" in anteriores["texto"]
+
+
+def test_lugar_de_la_pregunta_prefiere_lo_que_se_nombra():
+    assert s.lugar_de_la_pregunta("¿Qué avisos hay en Cusco?", "PIURA") == "CUSCO"
+    assert s.lugar_de_la_pregunta("¿Hay avisos hoy?", "PIURA") == "PIURA"
+    assert s.lugar_de_la_pregunta("¿Hay avisos en la costa norte?", "CUSCO") is None
+    assert s.lugar_de_la_pregunta("¿Hay avisos hoy?", None) is None
+    assert s.nombre_departamento("SAN MARTIN") == "San Martín"
+    assert s.nombre_departamento("MADRE DE DIOS") == "Madre de Dios"
+
+
+def test_recomendar_fuera_de_las_zonas_del_enfen_lo_dice():
+    class Falso(s.Servicio):
+        def __init__(self):
+            pass
+
+    p = {"fecha": "2026-12-01", "macroregion": "lima", "interes": "lluvias"}
+    texto = Falso().texto_de_respuesta({"herramienta": "recomendar", "citas": [1]}, p, "CUSCO")
+    assert "no da consejos para Cusco" in texto and "tu zona" not in texto

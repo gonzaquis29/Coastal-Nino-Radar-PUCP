@@ -283,3 +283,9 @@ export interface Opciones {
   macroregiones: { id: Macroregion; texto: string }[];
   intereses: { id: Interes; texto: string }[];
 }
+
+export interface Actualizacion {
+  actualizado: string;
+  enfen: { numero: number; fecha: string; proximo: string; atrasado: boolean } | null;
+  fallos: string[];
+}

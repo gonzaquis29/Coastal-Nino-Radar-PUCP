@@ -1,6 +1,6 @@
 // Cliente de la API: misma dirección que la interfaz, sin cookies, con tope de tiempo y cancelación.
 import type { Coleccion } from "../mapa/geometria";
-import type { DatosMapa, Estado, Interes, Macroregion, Metodologia, Panorama, Respuesta, Resultado, Seccion } from "./tipos";
+import type { Actualizacion, DatosMapa, Estado, Interes, Macroregion, Metodologia, Panorama, Respuesta, Resultado, Seccion } from "./tipos";
 
 export type TipoError = "sin_conexion" | "arrancando" | "error";
 
@@ -51,12 +51,13 @@ function consulta(filtros: Record<string, string | undefined>): string {
 export const api = {
   estado: (macroregion: Macroregion, fecha: string, senal?: AbortSignal) =>
     pedir<Estado>(`/api/estado${consulta({ macroregion, fecha })}`, {}, senal),
+  actualizacion: () => pedir<Actualizacion>("/api/actualizacion"),
   verificar: (
     cuerpo: { texto: string; macroregion: Macroregion; fecha: string; interes?: Interes },
     senal?: AbortSignal,
   ) => pedir<Resultado>("/api/verificar", { method: "POST", body: JSON.stringify(cuerpo) }, senal),
   preguntar: (
-    cuerpo: { consulta: string; macroregion: Macroregion; fecha: string; interes?: Interes },
+    cuerpo: { consulta: string; macroregion: Macroregion; fecha: string; interes?: Interes; departamento?: string },
     senal?: AbortSignal,
   ) => pedir<Respuesta>("/api/preguntar", { method: "POST", body: JSON.stringify(cuerpo) }, senal),
   panorama: <S extends Seccion>(seccion: S, filtros: Filtros = {}, senal?: AbortSignal) =>

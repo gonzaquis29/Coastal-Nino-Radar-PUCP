@@ -229,6 +229,12 @@
   font-size: 14px;
 }
 
+.mz .medidas th small {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
 .mz .medidas th {
   font-weight: 400;
   color: var(--gris);

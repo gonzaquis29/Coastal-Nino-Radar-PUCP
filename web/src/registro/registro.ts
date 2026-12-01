@@ -11,7 +11,7 @@ export type Evento =
       evento: "verificar";
       tipo_resultado: "datos" | "cercania" | "insuficiente" | "fuera_de_tema";
       resultado?: "coincide" | "revisar" | "no_coincide" | "cercano" | "intermedio" | "lejano";
-      macroregion: string;
+      macroregion?: string;
       palabras: number;
     }
   | { evento: "ver_por_que" }

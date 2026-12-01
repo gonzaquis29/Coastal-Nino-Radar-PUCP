@@ -54,6 +54,9 @@ INTERESES = {
     "prevencion": "Prevención y emergencias",
 }
 MACROREGIONES = {"costa_norte": "Costa norte", "costa_centro": "Costa centro", "lima": "Lima y Callao"}
+# nombres de departamento que el ubigeo escribe sin tilde
+CON_TILDE = {"Ancash": "Áncash", "Apurimac": "Apurímac", "Huanuco": "Huánuco", "Junin": "Junín",
+             "San Martin": "San Martín"}  # fmt: skip
 
 # Preguntar: la respuesta en palabras simples. El texto del agente (radar.agente) es para su evaluación y no se
 # muestra: trae fechas AAAA-MM-DD, ids y nombres internos. Las llaves se llenan en radar.app.servicio.
@@ -67,6 +70,7 @@ PREGUNTAR = {
     "buscar": "Esto dicen los textos oficiales al {fecha}:",
     "buscar_sin": "No hay textos oficiales para el {fecha}.",
     "recomendar": "Para {interes} en tu zona ({region}), esto dice el ENFEN al {fecha}:",
+    "recomendar_sin_zona": "El ENFEN no da consejos para {lugar}. Te dejamos lo que dice para {region} al {fecha}:",
     "medir_verde": "Los datos de ese texto coinciden con el comunicado del ENFEN.",
     "medir_amarillo": "Ese texto usa un dato anterior o que el ENFEN no dice. Mira el texto oficial.",
     "medir_rojo": "Ese texto tiene un dato distinto al del comunicado del ENFEN. Mira el texto oficial.",
@@ -136,6 +140,11 @@ INTERFAZ = {
         "nav_panorama": "El estudio",
         "nav_glosario": "¿Qué es el ENFEN?",
         "ayuda": "Ayuda",
+        "avisos_al": "Avisos: {fecha}, {hora}",
+        "enfen_al": "ENFEN N.° {numero}, del {fecha}",
+        "fallo_descarga": "La última descarga falló en parte. Ves el último dato que sí llegó.",
+        "datos_viejos": "Los avisos son de hace más de dos horas. Revisa tu conexión.",
+        "enfen_atrasado": "El ENFEN anunció un comunicado para el {fecha} y aún no está cargado.",
         "nav_metodologia": "Cómo lo hicimos",
         "nav_principal": "Secciones",
         "tema": "Tema",
@@ -193,7 +202,12 @@ INTERFAZ = {
         "paso_zona": "1. ¿Dónde estás?",
         "paso_mensaje": "2. Pega el mensaje",
         "paso_resultado": "3. El resultado",
-        "falta_zona": "Primero elige tu zona.",
+        "en_zona": "{lugar} entra en la zona «{zona}» del ENFEN y de sus consejos.",
+        "sin_zona": "Se compara igual en todo el país. El ENFEN da consejos para la costa norte, el centro y Lima.",
+        "avisos_lugar": "Avisos del Senamhi hoy en {lugar}",
+        "sin_avisos_lugar": "El Senamhi no tiene avisos para este lugar hoy.",
+        "avisos_solo_hoy": "Los avisos por lugar solo se muestran para la fecha de hoy.",
+        "ver_en_mapa": "Ver {lugar} en el mapa",
         "ejemplos": "O prueba con un ejemplo:",
         "ejemplo_a": "Mismo dato",
         "ejemplo_a_texto": "El ENFEN prevé que El Niño costero tenga una magnitud extraordinaria en la costa norte.",
@@ -408,7 +422,12 @@ INTERFAZ = {
         "minima": "Temperatura mínima",
         "lluvia": "Lluvia en 24 horas",
         "viento_valor": "Viento",
-        "sin_cifra": "Sin cifra",
+        "sin_cifra": "El aviso no da cifra",
+        "sin_aviso_medida": "Sin aviso",
+        "origen_cifra": "Aviso {numero}, {zona}",
+        "cifras_nota": (
+            "Cifras del Senamhi para zonas amplias, no medidas en {sitio}. Solo cambian cuando el aviso las cambia."
+        ),
         "proximos": "Próximos días",
         "rango": "{bajo} a {alto} °C",
         "sin_temperaturas": "Sin cifras",

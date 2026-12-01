@@ -1,27 +1,22 @@
-import { useId, useState } from "react";
 import { enlaceSeguro } from "../api/cliente";
-import type { Estado, Macroregion } from "../api/tipos";
+import type { Estado } from "../api/tipos";
 import { fechaCorta, hoy, llenar, T } from "../textos";
 import { Palabra } from "./Glosario";
 import { Escalera, Regla } from "./Regla";
 
 interface Props {
   estado: Estado | null;
-  zona: Macroregion;
-  cambiarZona: (z: Macroregion) => void;
+  /** El lugar elegido, ya escrito como se lee. */
+  lugar: string;
   /** La magnitud que dice el mensaje verificado, para marcarla en la regla junto a la del ENFEN. */
   magnitudMensaje?: string | null;
 }
-
-const ZONAS = Object.entries(T.macroregiones) as [Macroregion, string][];
 
 /**
  * Lo vigente en la zona (sección 11): el estado del ENFEN en su escalera, la magnitud en la regla y de dónde sale.
  * Reemplaza la línea de estado de D2; los avisos del Senamhi van aparte (AvisosZona).
  */
-export function PanelZona({ estado, zona, cambiarZona, magnitudMensaje }: Props) {
-  const [eligiendo, setEligiendo] = useState(false);
-  const idZona = useId();
+export function PanelZona({ estado, lugar, magnitudMensaje }: Props) {
   const c = estado?.comunicado;
   const url = enlaceSeguro(c?.url);
 
@@ -29,20 +24,7 @@ export function PanelZona({ estado, zona, cambiarZona, magnitudMensaje }: Props)
     <section className="zona" aria-labelledby="titulo-zona">
       <div className="zona__cabeza">
         <p className="eyebrow">
-          <button
-            type="button"
-            className="zona__cambiar"
-            aria-expanded={eligiendo}
-            aria-controls={idZona}
-            onClick={() => setEligiendo((v) => !v)}
-          >
-            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" strokeWidth="2.4" />
-              <circle cx="12" cy="10" r="2.6" fill="currentColor" />
-            </svg>
-            {T.macroregiones[zona]}
-            <span className="solo-lectores">. {T.verificar.cambiar_zona}</span>
-          </button>
+          <span>{lugar}</span>
           {estado && <span> · {llenar(estado.fecha === hoy() ? T.verificar.hoy : T.verificar.al_dia, { fecha: fechaCorta(estado.fecha) })}</span>}
         </p>
         <h2 id="titulo-zona" className="zona__estado">
@@ -50,27 +32,6 @@ export function PanelZona({ estado, zona, cambiarZona, magnitudMensaje }: Props)
           {!c && !estado && <span className="solo-lectores">{T.comun.cargando}</span>}
         </h2>
       </div>
-
-      {eligiendo && (
-        <div id={idZona} className="zona__panel aparece" role="group" aria-label={T.verificar.elige_zona}>
-          <div className="chips">
-            {ZONAS.map(([id, texto]) => (
-              <button
-                key={id}
-                type="button"
-                className="chip"
-                aria-pressed={id === zona}
-                onClick={() => {
-                  cambiarZona(id);
-                  setEligiendo(false);
-                }}
-              >
-                {texto}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
 
       {c && (
         <>

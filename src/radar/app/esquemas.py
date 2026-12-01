@@ -30,5 +30,6 @@ class PedidoPreguntar(BaseModel):
 
     consulta: str = Field(min_length=1, max_length=LARGO_PREGUNTA)
     macroregion: Macroregion = "lima"
+    departamento: str | None = Field(default=None, max_length=40, pattern=r"^[A-Z ]+$")
     interes: Interes | None = None
     fecha: str | None = Field(default=None, pattern=FECHA)
