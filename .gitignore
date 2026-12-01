@@ -13,3 +13,9 @@ __pycache__/
 .env
 .ruff_cache/
 *.egg-info/
+
+# material local de la presentación: no se versiona
+docs/traspaso/
+docs/monitoreo/
+docs/defensa-tecnica.md
+docs/presentacion*.pptx

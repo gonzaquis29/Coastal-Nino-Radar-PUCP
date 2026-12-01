@@ -7,8 +7,7 @@
     "textos": "cd .. && python -m radar.app.textos",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run",
-    "medir": "node medir/medir.mjs"
+    "test": "vitest run"
   },
   "dependencies": {
     "@fontsource/barlow": "5.3.0",
