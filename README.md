@@ -15,20 +15,20 @@ Cambios hechos después del congelamiento del 27-nov. Están en `version-final`;
 ### Cómo está la app
 | Pantalla | Qué hace | Estado |
 |----------|----------|--------|
-| Mi zona (`/mapa`) | Avisos del Senamhi de hoy y los dos días siguientes por región, provincia o distrito; cifras del aviso por zona; estado de El Niño según el ENFEN | Funciona con los datos de la última descarga (1-dic, 10:58) |
-| Revisar un mensaje (`/`) | Compara un texto con el comunicado vigente del ENFEN para la costa norte, la costa centro o Lima | Funciona, con los límites de abajo |
+| Mi zona (`/mapa`) | Avisos del Senamhi de hoy y los dos días siguientes por región, provincia o distrito; cifras por región natural con el aviso de origen; estado de El Niño según el ENFEN | Los avisos se actualizan cada 30 min con la app abierta |
+| Revisar un mensaje (`/`) | Compara un texto con el comunicado vigente del ENFEN; el lugar (región, provincia, distrito o todo el país) cambia los avisos y los consejos | Funciona, con los límites de abajo |
 | Preguntar (`/preguntar`) | Responde con textos literales del ENFEN y el resumen de avisos | Funciona, con los límites de abajo |
 | El estudio (`/panorama` y `/metodologia`) | Cómo hablaron los medios y YouTube, y cómo se validó cada parte | Sin los archivos de datos muestra las cifras y pruebas anotadas en `docs/`, no gráficos |
 
 - Diseño nuevo en toda la app: fuente Figtree, fondo blanco y solo modo claro. El mapa es un SVG propio, sin recursos externos.
-- Pruebas: 763 de `pytest` (3 omitidas y 1 `lento` sin correr) y 29 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos se recorrieron en el navegador a 1366 y 375 px, sin fallas graves de accesibilidad (axe).
-- Los datos del mapa no se versionan: se descargan con `python -m radar.monitoreo.actualizar`.
+- Pruebas: 767 de `pytest` (2 omitidas y 1 `lento` sin correr) y 32 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos se recorrieron en el navegador a 1366, 1024 y 375 px, sin fallas graves de accesibilidad (axe).
+- Los datos del mapa no se versionan. `python -m radar.app` los descarga al abrir (si tienen más de 30 min) y cada 30 min, en un proceso aparte; `--sin-actualizar` lo desactiva. La API sigue sin pedir nada a internet. La cabecera muestra la hora de la última descarga y avisa si falló.
 
 ### Qué datos faltan o están desactualizados
-- **Comunicado del ENFEN:** el último cargado es el N.° 20 (13-nov). Anunciaba el siguiente para el 30-nov y no está cargado. Cuando salga: `python -m radar.oficial.corpus`.
+- **Comunicado del ENFEN:** cargado hasta el N.° 21 (30-nov). No se actualiza solo: `python -m radar.oficial.corpus` y reiniciar la app. En esa carga, el control «número del PDF = dirección» falla solo por el sufijo «-2» de la dirección del N.° 21; siguen las fallas conocidas del estado en la página (N.° 17 a 20) y de `pypdf` en el N.° 19.
 - **El estudio:** faltan en `data/processed/` las carpetas `noticias`, `region`, `red`, `nlp`, `analitica`, `youtube`, `trends`, `modelos` y `agente` (las tiene el equipo de recolección; los datos de YouTube vencen a los 30 días). Sin ellas no hay gráficos, ni tarjetas de validación, ni «nota reciente» en Revisar.
 - **Mapa:** un distrito «Sin aviso» es uno que ningún aviso descargado cubre (el 1-dic, 217 de 1874). 19 de los 1893 distritos del ubigeo no tienen coordenadas y no aparecen.
-- **Cifras:** valen para una zona (por ejemplo, costa norte), nunca para un distrito. «Sin cifra» significa que ningún aviso la menciona; el aviso 487 nombra departamentos y no aporta cifras.
+- **Cifras:** valen para una zona amplia, nunca para un distrito, y pueden repetirse varios días porque el aviso las repite. «El aviso no da cifra» y «Sin aviso» distinguen los dos casos.
 - **Corpus de avisos:** `data/oficial/` llega hasta el aviso 477; los avisos más nuevos solo están en los datos del mapa.
 
 ### Qué falta o no funciona bien
