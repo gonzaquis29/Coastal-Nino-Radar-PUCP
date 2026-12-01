@@ -122,7 +122,12 @@ export function ComoFunciona() {
       const n = mapa?.fuentes.avisos?.n;
       return a && n !== undefined ? llenar(plantilla, { avisos: n, fecha: corta(a), hora: a.slice(11, 16) }) : "";
     }
-    if (i === 1) return al?.enfen ? llenar(plantilla, { numero: al.enfen.numero, fecha: corta(al.enfen.fecha) }) : "";
+    if (i === 1) {
+      if (!al?.enfen) return "";
+      const base = llenar(plantilla, { numero: al.enfen.numero, fecha: corta(al.enfen.fecha) });
+      const revisado = al.pasos?.enfen?.ok;
+      return revisado ? `${base}. ${llenar(P.revisado, { hora: revisado.slice(11, 16) })}` : base;
+    }
     // noticias y YouTube: las cifras del resumen o, si faltan, el comando que las genera
     if (!resumen) return "";
     const claves = i === 2 ? ["leidas", "nino"] : ["videos"];
@@ -140,10 +145,13 @@ export function ComoFunciona() {
   return (
     <section className="registrado" id="como" aria-labelledby="titulo-como">
       <h2 id="titulo-como">{P.como_titulo}</h2>
+      {al && <p className="registrado__nota">{llenar(P.auto_nota, { minutos: al.minutos, horas: al.horas })}</p>}
       <ol className="fuentes">
         {P.fuentes.map((f, i) => (
           <li key={f.nombre}>
-            <h3>{f.nombre}</h3>
+            <h3>
+              {f.nombre} <span className={`modo modo--${f.modo}`}>{f.modo === "auto" ? P.modo_auto : P.modo_manual}</span>
+            </h3>
             {vivo(i, f.dato) && (
               <p className={vivo(i, f.dato).startsWith(P.sin_dato.split("{")[0]) ? "fuentes__dato falta" : "fuentes__dato"}>
                 {vivo(i, f.dato)}
@@ -155,7 +163,7 @@ export function ComoFunciona() {
                   <dt>{rotulo}</dt>
                   <dd className={k === "captura" || k === "queda" ? "codigo" : undefined}>
                     {/* la frecuencia la dice la configuración de la app */}
-                    {f[k].includes("{minutos}") ? (al ? llenar(f[k], { minutos: al.minutos }) : "…") : f[k]}
+                    {f[k].includes("{") ? (al ? llenar(f[k], { minutos: al.minutos, horas: al.horas }) : "…") : f[k]}
                   </dd>
                 </div>
               ))}

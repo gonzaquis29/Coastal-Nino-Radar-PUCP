@@ -129,14 +129,20 @@ def leer():
     return json.loads(ruta.read_text(encoding="utf-8"))
 
 
-def main():
+def escribir():
+    """Calcula las cifras y las deja en resumen.json; devuelve lo escrito."""
     datos = calcular()
     ruta = archivo()
     ruta.parent.mkdir(parents=True, exist_ok=True)
     ruta.write_text(json.dumps(datos, ensure_ascii=False, indent=1), encoding="utf-8")
+    return datos
+
+
+def main():
+    datos = escribir()
     for c in datos["cifras"]:
         print(f"{c['nombre']}: {c['valor'] if c['valor'] is not None else 'sin datos, ejecuta ' + c['comando']}")
-    print(f"Escrito en {ruta}")
+    print(f"Escrito en {archivo()}")
     return 0
 
 

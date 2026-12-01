@@ -802,3 +802,23 @@ body {
 .tabla-pruebas .codigo {
   overflow-wrap: anywhere;
 }
+
+.modo {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 8px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.modo--auto {
+  border-color: var(--acento);
+  color: var(--acento-texto);
+}
+
+.modo--manual {
+  color: var(--tinta-3);
+}

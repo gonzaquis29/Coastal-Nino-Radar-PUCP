@@ -21,7 +21,8 @@ Cambios hechos después del congelamiento del 27-nov. Están en `version-final`;
 | El estudio (`/panorama`; `/metodologia` abre la misma página en las pruebas) | Una sola página: cómo se captura y procesa cada fuente (módulo y archivo), cifras calculadas y pruebas | Las cifras salen de `python -m radar.app.resumen`; lo que no tiene archivos en el equipo dice con qué comando generarlo |
 
 - Diseño nuevo en toda la app: fuente Figtree, fondo blanco y solo modo claro. El mapa es un SVG propio, sin recursos externos.
-- Pruebas: 797 de `pytest` (2 omitidas y 1 `lento` sin correr) y 32 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos se recorrieron en el navegador a 1366, 1024 y 375 px, sin fallas graves de accesibilidad (axe).
+- Pruebas: 804 de `pytest` (2 omitidas y 1 `lento` sin correr) y 32 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos se recorrieron en el navegador a 1366, 1024 y 375 px, sin fallas graves de accesibilidad (axe).
+- Se actualizan solos los avisos (cada 30 min) y el ENFEN (se revisa cada 6 horas); las notas de los medios y YouTube son manuales.
 - Los datos del mapa no se versionan. `python -m radar.app` los descarga al abrir (si tienen más de 30 min) y cada 30 min, en un proceso aparte; `--sin-actualizar` lo desactiva. La API sigue sin pedir nada a internet. La cabecera muestra la hora de la última descarga y avisa si falló.
 
 ### Qué datos faltan o están desactualizados
@@ -64,6 +65,7 @@ pip install -e ".[dev,app,youtube]" -c restricciones.txt   # una sola vez (Pytho
 | App: motor sin torch (una vez) | con internet, `python -c "from huggingface_hub import hf_hub_download as d; [d(r, 'onnx/model.onnx') for r in ('sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2', 'intfloat/multilingual-e5-small')]"` y luego `python -m radar.nlp.motor preparar` (pide el extra `nlp`; deja además 940 MB de pesos en disco, con los que la API usa 776 MB de memoria en vez de 2 GB) | sin esto la app usa torch y arranca en unos 18 s en vez de 5,5 ([sección 14](docs/app/definicion.md)) |
 | App: filtro de tema | `python -m radar.app.validar_tema muestra\|validar` | ya medido el 23-nov (se mira una vez; repetir va con `--repetir`) |
 | App: criterios | `python -m radar.app.validar`; con la API corriendo, `cd web && npm run medir` y `python -m radar.app.validar_interfaz` | si cambian los datos o la app |
+| Actualizar todo lo automático | `python -m radar.actualizar` (avisos, comunicados nuevos del ENFEN y cifras; deja `data/processed/app/actualizacion.json`) | la app lo corre sola al abrir y cada 6 horas (`--horas N`); también con una tarea programada ([docs/flujo-de-datos.md](docs/flujo-de-datos.md), sección M) |
 | App: cifras de El estudio | `python -m radar.app.resumen` (escribe `data/processed/app/resumen.json`) | tras cambiar los datos; en el equipo que los tiene |
 | Pruebas | `python -m pytest` y `cd web && npm test`; `python -m pytest -m lento` para BERTopic | antes de cada commit; GitHub las corre en cada subida |
 | Estilo | `ruff format src tests` y `ruff check src tests` | antes de cada commit |

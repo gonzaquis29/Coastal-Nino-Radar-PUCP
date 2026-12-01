@@ -145,6 +145,7 @@ INTERFAZ = {
         "ayuda": "Ayuda",
         "avisos_al": "Avisos: {fecha}, {hora}",
         "enfen_al": "ENFEN N.° {numero}, del {fecha}",
+        "reiniciar": "Hay un comunicado nuevo del ENFEN. Reinicia la app para usarlo.",
         "fallo_descarga": "La última descarga falló en parte. Ves el último dato que sí llegó.",
         "datos_viejos": "Los avisos son de hace más de dos horas. Revisa tu conexión.",
         "enfen_atrasado": "El ENFEN anunció un comunicado para el {fecha} y aún no está cargado.",
@@ -575,6 +576,14 @@ INTERFAZ = {
         "r_amarillo": "Para revisar",
         "r_rojo": "No coinciden",
         "como_titulo": "Cómo funciona",
+        "modo_auto": "Automático",
+        "modo_manual": "Manual",
+        "auto_nota": (
+            "Se actualizan solos los avisos (cada {minutos} minutos) y el ENFEN (se revisa cada {horas} horas), con la "
+            "app abierta o con una tarea programada. Las notas de los medios y YouTube son manuales: piden claves y "
+            "horas."
+        ),
+        "revisado": "Revisado a las {hora}",
         "col_llega": "Llega como",
         "col_captura": "Lo captura",
         "col_queda": "Queda en",
@@ -590,6 +599,7 @@ INTERFAZ = {
                 "proceso": "Nivel de cada distrito con los polígonos oficiales",
                 "pantalla": "Mi zona",
                 "cada": "Cada {minutos} minutos con la app abierta",
+                "modo": "auto",
                 "dato": "Ahora: {avisos} avisos, bajados el {fecha} a las {hora}",
             },
             {
@@ -599,7 +609,8 @@ INTERFAZ = {
                 "queda": "data/oficial/comunicados.csv y parrafos.csv",
                 "proceso": "PyMuPDF separa párrafos y saca estado, magnitud y plazo",
                 "pantalla": "Revisar y Preguntar",
-                "cada": "A mano, con cada comunicado",
+                "cada": "Se revisa solo cada {horas} horas con la app abierta",
+                "modo": "auto",
                 "dato": "Último cargado: N.° {numero}, del {fecha}",
             },
             {
@@ -609,7 +620,8 @@ INTERFAZ = {
                 "queda": "data/processed/noticias/ (sin el cuerpo)",
                 "proceso": "spaCy, TF-IDF, embeddings, tópicos, tono y comparación con el ENFEN",
                 "pantalla": "Resultados",
-                "cada": "A mano",
+                "cada": "A mano: lee miles de notas durante horas",
+                "modo": "manual",
                 "dato": "{leidas} notas leídas y {nino} sobre El Niño",
             },
             {
@@ -619,7 +631,8 @@ INTERFAZ = {
                 "queda": "data/raw/youtube/, con seudónimos",
                 "proceso": "Emociones y modelo de interacción",
                 "pantalla": "Resultados",
-                "cada": "A mano; se borra a los 30 días",
+                "cada": "A mano: pide una clave de la API y tiene cupo diario",
+                "modo": "manual",
                 "dato": "{videos} videos tras el filtro",
             },
         ],

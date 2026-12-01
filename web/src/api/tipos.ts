@@ -294,6 +294,9 @@ export interface Resumen {
 export interface Actualizacion {
   actualizado: string;
   minutos: number;
+  horas: number;
+  reiniciar: boolean;
+  pasos?: Record<string, { estado: string; detalle: string; ok: string }>;
   enfen: { numero: number; fecha: string; proximo: string; atrasado: boolean } | null;
   fallos: string[];
 }

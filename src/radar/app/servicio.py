@@ -427,6 +427,14 @@ def lugar_de_la_pregunta(consulta, elegido):
     return elegido if agente.macroregion_de(consulta) in (None, macroregiones[elegido]) else None
 
 
+def _comunicado_sin_cargar(ultimo):
+    """Hay en data/oficial un comunicado más nuevo que el que tiene cargado esta app (hay que reiniciarla)."""
+    if not ultimo or not servicio.cache_info().currsize:
+        return False
+    cargado = max((int(c["numero"]) for c in servicio().corpus.comunicados if c["tipo"] == "oficial"), default=0)
+    return int(ultimo["numero"]) > cargado
+
+
 def actualizacion(hoy):
     """Qué tan reciente es cada dato que se muestra: la descarga del mapa y el último comunicado del ENFEN."""
     guardado = leer_json(config.ARCHIVO_MONITOREO) or {}
@@ -436,7 +444,10 @@ def actualizacion(hoy):
     c = max(oficiales, key=lambda c: c["fecha_emision"], default=None)
     enfen_ = c and {"numero": int(c["numero"]), "fecha": c["fecha_emision"], "proximo": c["proximo_anunciado"],
                     "atrasado": bool(c["proximo_anunciado"]) and c["proximo_anunciado"] < hoy}  # fmt: skip
+    pasos = leer_json(config.ARCHIVO_ACTUALIZACION, {}).get("pasos", {})
     return {"actualizado": guardado.get("actualizado", ""), "enfen": enfen_, "minutos": config.MINUTOS_ACTUALIZAR,
+            "horas": config.HORAS_ACTUALIZAR_TODO, "reiniciar": _comunicado_sin_cargar(c),
+            "pasos": {k: {f: p.get(f, "") for f in ("estado", "detalle", "ok")} for k, p in pasos.items()},
             "fallos": sorted(k for k, f in fuentes.items() if f.get("error"))}  # fmt: skip
 
 

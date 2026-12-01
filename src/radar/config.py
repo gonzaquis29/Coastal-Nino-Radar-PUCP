@@ -35,10 +35,12 @@ DIR_RAW_ZONAS = DIR_RAW / "zonas"  # polígonos de los avisos ya descargados (si
 DIR_MONITOREO = DIR_DATOS / "processed" / "monitoreo"  # lo que muestra el mapa
 DIR_ZONAS = DIR_MONITOREO / "zonas"
 ARCHIVO_MONITOREO = DIR_MONITOREO / "monitoreo.json"
+ARCHIVO_ACTUALIZACION = DIR_APP / "actualizacion.json"  # qué hizo la última actualización, paso por paso
 ARCHIVO_DISTRITOS = DIR_WEB / "public" / "mapa" / "lugares.json"  # el mismo archivo que lee la interfaz
 
 # ---------------------------------------------------------------- fechas del proyecto (README, "Ventana de datos")
 MINUTOS_ACTUALIZAR = 30  # la app vuelve a bajar los avisos con esta frecuencia
+HORAS_ACTUALIZAR_TODO = 6  # y cada tantas horas corre `python -m radar.actualizar` (avisos, ENFEN y cifras)
 LIMA = dt.timezone(dt.timedelta(hours=-5))  # el Perú no tiene horario de verano
 INICIO = dt.date(2026, 1, 1)
 FIN_HISTORICO = dt.date(2026, 10, 24)  # primera recolección diaria: desde aquí las notas vienen de data/urls/

@@ -37,7 +37,9 @@ export function Frescura() {
   const a = useActualizacion();
   if (!a) return null;
   const viejo = !!a.actualizado && Date.now() - Date.parse(`${a.actualizado}-05:00`) > VIEJO_MS;
-  const problema = a.fallos.length
+  const problema = a.reiniciar
+    ? T.comun.reiniciar
+    : a.fallos.length
     ? T.comun.fallo_descarga
     : viejo
       ? T.comun.datos_viejos
