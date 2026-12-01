@@ -10,14 +10,13 @@ import { T } from "./textos";
 // Los gráficos solo se descargan al abrir el Panorama o Metodología (D12, U4)
 const Mapa = lazy(() => import("./pantallas/MiZona"));
 const Panorama = lazy(() => import("./pantallas/Panorama"));
-const Metodologia = lazy(() => import("./pantallas/Metodologia"));
 
 const RUTAS: Record<string, Pantalla> = {
   "/": "verificar",
   "/mapa": "mapa",
   "/preguntar": "preguntar",
   "/panorama": "panorama",
-  "/metodologia": "metodologia",
+  "/metodologia": "panorama",
 };
 const TITULOS: Record<Pantalla, string> = {
   verificar: T.verificar.titulo,
@@ -115,7 +114,7 @@ export default function App() {
           </Enlace>
           <nav className="nav" aria-label={T.comun.nav_principal}>
             {nav.map(([ruta, id, texto]) => (
-              <Enlace key={id} href={ruta} aria-current={pantalla === id || (id === "panorama" && pantalla === "metodologia") ? "page" : undefined}>
+              <Enlace key={id} href={ruta} aria-current={pantalla === id ? "page" : undefined}>
                 {texto}
               </Enlace>
             ))}
@@ -132,15 +131,11 @@ export default function App() {
         <Suspense fallback={<p className="cargando envoltura">{T.comun.cargando}</p>}>
           {pantalla === "mapa" && <Mapa />}
           {pantalla === "panorama" && <Panorama />}
-          {pantalla === "metodologia" && <Metodologia />}
         </Suspense>
       </main>
       <footer className="pie" hidden={pantalla === "mapa"}>
         <div className="pie__fila">
           <p>{T.comun.pie}</p>
-          <Enlace href="/metodologia" aria-current={pantalla === "metodologia" ? "page" : undefined}>
-            {T.comun.nav_metodologia}
-          </Enlace>
         </div>
       </footer>
     </GlosarioProvider>

@@ -16,9 +16,9 @@ Cambios hechos después del congelamiento del 27-nov. Están en `version-final`;
 | Pantalla | Qué hace | Estado |
 |----------|----------|--------|
 | Mi zona (`/mapa`) | Avisos del Senamhi de hoy y los dos días siguientes por región, provincia o distrito; cifras por región natural con el aviso de origen; estado de El Niño según el ENFEN | Los avisos se actualizan cada 30 min con la app abierta |
-| Revisar un mensaje (`/`) | Compara un texto con el comunicado vigente del ENFEN; el lugar (región, provincia, distrito o todo el país) cambia los avisos y los consejos | Funciona, con los límites de abajo |
-| Preguntar (`/preguntar`) | Responde con textos literales del ENFEN y el resumen de avisos | Funciona, con los límites de abajo |
-| El estudio (`/panorama` y `/metodologia`) | Cómo hablaron los medios y YouTube, y cómo se validó cada parte | Sin los archivos de datos muestra las cifras y pruebas anotadas en `docs/`, no gráficos |
+| Revisar un mensaje (`/`) | Compara un texto con el comunicado vigente del ENFEN y muestra la frase oficial; los consejos por lugar van plegados debajo del resultado | Funciona, con los límites de abajo |
+| Preguntar (`/preguntar`) | Responde con textos literales del ENFEN y el resumen de avisos, y dice qué herramienta usó | Funciona, con los límites de abajo |
+| El estudio (`/panorama`; `/metodologia` abre la misma página en las pruebas) | Una sola página: cómo se captura y procesa cada fuente (módulo y archivo), resultados y pruebas | Sin los archivos de datos muestra las cifras y pruebas anotadas en `docs/`, no gráficos |
 
 - Diseño nuevo en toda la app: fuente Figtree, fondo blanco y solo modo claro. El mapa es un SVG propio, sin recursos externos.
 - Pruebas: 767 de `pytest` (2 omitidas y 1 `lento` sin correr) y 32 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos se recorrieron en el navegador a 1366, 1024 y 375 px, sin fallas graves de accesibilidad (axe).
@@ -34,7 +34,7 @@ Cambios hechos después del congelamiento del 27-nov. Están en `version-final`;
 ### Qué falta o no funciona bien
 - Las cifras de cada aviso se sacan de su texto con reglas: si el Senamhi cambia la redacción, saldrá «Sin cifra».
 - **Revisar** no reconoció como dato frases como «El ENFEN declara no activo El Niño costero», «Ya no hay alerta» o «terminará en abril de 2027»: responde «No trae un dato que podamos comparar».
-- **Preguntar** elige entre pocas respuestas fijas: a preguntas muy concretas (la temperatura de un distrito) responde con avisos o párrafos generales.
+- **Preguntar** elige entre pocas respuestas fijas: a preguntas muy concretas (la temperatura de un distrito) responde con avisos o párrafos generales. Para una región sin consejos del ENFEN (Cusco) muestra los de Lima y Callao, que pueden hablar de lugares de la costa norte.
 - La primera pregunta tras abrir la app puede tardar unos 4 s; las siguientes, menos de 1 s. Antes de presentar conviene hacer una.
 - Los criterios P, U e I no se volvieron a medir con las pantallas nuevas: `npm run medir` se detiene en El estudio por los datos faltantes y no cubre Mi zona.
 - No hubo pruebas con usuarios.
@@ -85,10 +85,10 @@ pip install -e ".[dev,app,youtube]" -c restricciones.txt   # una sola vez (Pytho
 **Usuario principal:** el ciudadano de la costa que recibe un titular o mensaje en el celular y quiere saber si coincide con lo oficial. **Usuario secundario:** el periodista o analista que quiere el panorama. Definición completa, aprobada el 19-nov: [docs/app/definicion.md](docs/app/definicion.md).
 
 - **Hoy (inicio):** el estado de El Niño en tu zona, con la escalera de estados del ENFEN, la regla de magnitud prevista y los avisos vigentes del Senamhi. Las palabras que no todos conocen (ENFEN, Senamhi, El Niño costero, magnitud) abren un glosario. Rediseño del 23-nov ([docs/app/definicion.md](docs/app/definicion.md), sección 11).
-- **Verificar (ciudadano, en la misma pantalla):** se pega un texto y se recibe la respuesta en palabras simples. **Con datos comparables** (el 6 % de los titulares reales), hay un veredicto por dato: coincide, usa un dato anterior, el ENFEN no dice eso, o no coincide. **Sin datos** (el 94 %), no hay semáforo: se muestra la *cercanía* con lo que dice hoy el ENFEN (alta, media o baja), aclarando que no mide si es cierto. Muestra además el estado vigente en la zona, el párrafo oficial más cercano, qué hacer según el interés y un botón para compartir.
+- **Verificar (ciudadano, en la misma pantalla):** se pega un texto y se recibe la respuesta en palabras simples. **Con datos comparables** (el 6 % de los titulares reales), hay un veredicto por dato: coincide, usa un dato anterior, el ENFEN no dice eso, o no coincide. **Sin datos** (el 94 %), no hay semáforo: se muestra la *cercanía* con lo que dice hoy el ENFEN (alta, media o baja), aclarando que no mide si es cierto. Muestra además el estado vigente, la frase o el párrafo oficial y, plegado, qué hacer en tu lugar según el interés.
 - **Preguntar:** el agente, con citas literales.
 - **Cómo se habló (Panorama, analista):** los hallazgos de 2026 y gráficos de lo oficial frente a lo que circuló, el desfase de magnitud, la reacción a cada comunicado, los temas, quién cita a lo oficial y YouTube (interacción y cercanía).
-- **Metodología:** cómo se validó cada parte y el uso de la app.
+- **Metodología:** dentro de El estudio, cómo funciona cada fuente y cómo se validó cada parte. El uso de la app se sigue registrando sin identificadores, pero ya no se muestra en pantalla.
 
 **Semáforo** (`radar.nlp.semaforo.medir_discrepancia`; detalle en [docs/nlp/discrepancia.md](docs/nlp/discrepancia.md)):
 - **Si el texto afirma datos sobre El Niño** (magnitud, estado, fechas), manda la comparación con el comunicado vigente: 🔴 rojo si alguno lo contradice; 🟡 amarillo si alguno está desactualizado, no tiene respaldo, usa otra escala o afirma con más certeza que lo oficial; 🟢 verde si todos están respaldados.

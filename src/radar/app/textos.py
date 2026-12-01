@@ -226,6 +226,15 @@ INTERFAZ = {
         "puede_sin_texto": "Te mostramos la parte oficial más parecida.",
         "oficial_hoy": "Lo oficial hoy",
         "oficial_fecha": "Lo oficial ese día",
+        "dato_estado": "Estado",
+        "dato_magnitud": "Magnitud prevista",
+        "dato_plazo": "Se espera",
+        "dato_fuente": "Comunicado",
+        "probar": "Probar con:",
+        "frase_oficial": "La frase oficial",
+        "consejos_para": "Qué hacer en {lugar}",
+        "consejos_tu_zona": "Qué hacer en tu zona",
+        "borrar": "Borrar y probar otro",
         "al_dia": "Al {fecha}",
         "oficial_sin_zona": "Elige tu zona para ver lo que dice hoy el ENFEN.",
         "mensaje_ayuda": "Pégalo y lo comparamos con lo último que dijo el ENFEN.",
@@ -409,7 +418,6 @@ INTERFAZ = {
         "hasta": "Hasta el {fecha}",
         "otro_dia": "El Senamhi no tiene avisos para este lugar ese día.",
         "intro": "Mira qué avisos del Senamhi tocan tu lugar. Cámbialo con las listas, el buscador o el mapa.",
-        "valen_zona": "Son cifras para toda la {zona}, no solo para {sitio}.",
         "elige_cifras": "Elige una región para ver temperaturas y lluvias previstas.",
         "sin_cifras": "Los avisos de este lugar no traen cifras para ese día.",
         "estado_nino": "Estado: {estado}",
@@ -425,14 +433,13 @@ INTERFAZ = {
         "sin_cifra": "El aviso no da cifra",
         "sin_aviso_medida": "Sin aviso",
         "origen_cifra": "Aviso {numero}, {zona}",
-        "cifras_nota": (
-            "Cifras del Senamhi para zonas amplias, no medidas en {sitio}. Solo cambian cuando el aviso las cambia."
-        ),
+        "cifras_nota": "Cifras para zonas amplias, no solo para {sitio}.",
         "proximos": "Próximos días",
         "rango": "{bajo} a {alto} °C",
         "sin_temperaturas": "Sin cifras",
         "sin_avisos": "Sin avisos",
         "avisos": "Avisos del Senamhi",
+        "avisos_n": "Avisos del Senamhi ({n})",
         "leer_aviso": "Leer el aviso {numero}",
         "no_hay_avisos": "No hay avisos para {dia}.",
         "que_hacer": "Qué hacer, según INDECI",
@@ -500,28 +507,11 @@ INTERFAZ = {
     },
     "proposito": {
         "verificar_titulo": "Revisar un mensaje",
-        "verificar_para": (
-            "¿Te llegó un mensaje o un titular sobre El Niño? Pégalo aquí y lo comparamos con el último "
-            "comunicado del ENFEN para tu zona."
-        ),
-        "verificar_limite": "No juzgamos tu mensaje. Comparamos sus datos (fuerza, estado y fechas) con lo oficial.",
+        "verificar_para": "Pega un mensaje sobre El Niño y mira si sus datos son los del último comunicado del ENFEN.",
         "preguntar_titulo": "Preguntar",
-        "preguntar_para": (
-            "Haz una pregunta sobre El Niño costero y te respondemos con lo que dicen los comunicados del ENFEN."
-        ),
-        "preguntar_limite": "Solo responde sobre El Niño, el mar y el clima, y solo con textos oficiales.",
+        "preguntar_para": "Te damos los avisos del Senamhi y lo que dice el ENFEN, con sus mismas frases.",
         "estudio_titulo": "El estudio",
-        "estudio_para": (
-            "Cómo hablaron de El Niño en 2026 cuatro medios y YouTube, comparado con lo que dijo el ENFEN. "
-            "Es el análisis de datos del proyecto."
-        ),
-        "estudio_limite": "Mide qué tan cerca estuvo cada medio de lo oficial. No acusa a nadie de mentir.",
-        "metodo_titulo": "Cómo lo hicimos",
-        "metodo_para": (
-            "De dónde salen los datos y cómo comprobamos cada parte de la app, con reglas fijadas antes de ver los "
-            "resultados."
-        ),
-        "metodo_limite": "Todo se compara con fuentes oficiales. No marcamos datos a mano.",
+        "estudio_para": "De dónde sale cada dato, qué encontramos y cómo lo comprobamos.",
     },
     "preguntar": {
         "titulo": "Pregunta sobre El Niño costero",
@@ -531,6 +521,13 @@ INTERFAZ = {
         "pensando": "Buscando en los comunicados…",
         "ejemplos": "Puedes empezar por una de estas:",
         "recientes": "Tus preguntas",
+        "como": "Cómo respondió",
+        "h_estado_vigente": "estado vigente y avisos",
+        "h_buscar_oficial": "búsqueda en los textos oficiales",
+        "h_recomendar": "recomendaciones oficiales",
+        "h_medir_discrepancia": "comparación con el ENFEN",
+        "h_fuera_de_alcance": "pregunta de otro tema",
+        "mas_citas": "Ver más citas ({n})",
         "grupo_hoy": "Qué pasa hoy",
         "grupo_pronostico": "Qué se espera",
         "grupo_hacer": "Qué hacer",
@@ -557,17 +554,14 @@ INTERFAZ = {
         "intro": "Lo que publicaron cuatro medios y YouTube, frente a lo que dijo el ENFEN.",
         "hallazgos": "Lo principal",
         "partes": "Partes del estudio",
+        "parte_como": "Cómo funciona",
         "parte_resultados": "Resultados",
-        "vacio_titulo": "Faltan los gráficos interactivos",
-        "vacio_texto": (
-            "Salen de las notas y los videos que juntó el equipo. Esos archivos no están en esta computadora."
+        "parte_pruebas": "Pruebas",
+        "sin_graficos": (
+            "Los gráficos interactivos piden los archivos del equipo de recolección, que no están en esta laptop."
         ),
-        "vacio_veras": "Con los datos, aquí se responde:",
         "registrado_titulo": "Lo que encontró el estudio",
-        "registrado_nota": (
-            "Cifras anotadas en la documentación del proyecto (corte del 22 de noviembre). No se calculan en este "
-            "equipo."
-        ),
+        "registrado_nota": "Cifras anotadas en la documentación del proyecto, con corte del 22 de noviembre.",
         "r_notas": "2.785",
         "r_notas_texto": "notas sobre El Niño de cuatro medios, de enero a noviembre",
         "r_sin": "74 %",
@@ -582,6 +576,66 @@ INTERFAZ = {
         "r_rojo": "No coinciden",
         "r_rojo_n": "43",
         "r_barra_nota": "Las rojas pueden incluir errores de lectura: en una muestra revisada, las dos rojas lo eran.",
+        "r_modelo": (
+            "Un modelo ordena los videos por interacción (Spearman 0,43) y se equivoca 12,6 % menos que repetir "
+            "el dato anterior."
+        ),
+        "como_titulo": "Cómo funciona",
+        "col_llega": "Llega como",
+        "col_captura": "Lo captura",
+        "col_queda": "Queda en",
+        "col_proceso": "Se procesa",
+        "col_pantalla": "Se ve en",
+        "col_cada": "Frecuencia",
+        "fuentes": [
+            {
+                "nombre": "Senamhi, INDECI y USGS",
+                "llega": "Avisos en HTML y zonas en GeoJSON",
+                "captura": "radar.monitoreo.actualizar",
+                "queda": "data/processed/monitoreo/",
+                "proceso": "Nivel de cada distrito con los polígonos oficiales",
+                "pantalla": "Mi zona",
+                "cada": "Cada 30 minutos",
+                "dato": "Ahora: {avisos} avisos, bajados el {fecha} a las {hora}",
+            },
+            {
+                "nombre": "ENFEN",
+                "llega": "Comunicados en PDF",
+                "captura": "radar.oficial.corpus",
+                "queda": "data/oficial/comunicados.csv y parrafos.csv",
+                "proceso": "PyMuPDF separa párrafos y saca estado, magnitud y plazo",
+                "pantalla": "Revisar y Preguntar",
+                "cada": "A mano, con cada comunicado",
+                "dato": "Último cargado: N.° {numero}, del {fecha}",
+            },
+            {
+                "nombre": "Andina, RPP, Exitosa y El Tiempo",
+                "llega": "Sitemaps, HTML y una API",
+                "captura": "radar.noticias.historico",
+                "queda": "data/processed/noticias/ (sin el cuerpo)",
+                "proceso": "spaCy, TF-IDF, embeddings, tópicos, tono y comparación con el ENFEN",
+                "pantalla": "Resultados",
+                "cada": "A mano; corte del 20 de noviembre",
+                "dato": "81.879 notas leídas y 2.785 sobre El Niño",
+            },
+            {
+                "nombre": "YouTube",
+                "llega": "API oficial (JSON)",
+                "captura": "radar.youtube.descarga",
+                "queda": "data/raw/youtube/, con seudónimos",
+                "proceso": "Emociones y modelo de interacción",
+                "pantalla": "Resultados",
+                "cada": "A mano; se borra a los 30 días",
+                "dato": "1.762 videos tras el filtro (corte del 22 de noviembre)",
+            },
+        ],
+        "mensaje_titulo": "Qué pasa al revisar un mensaje",
+        "mensaje_pasos": [
+            ["1. Saca los datos", "Magnitud, estado y fechas del texto.", "nlp/afirmaciones.py"],
+            ["2. Los compara", "Contra la historia de comunicados del ENFEN.", "nlp/discrepancia.py"],
+            ["3. Si no hay datos", "Mide la cercanía de tema con embeddings MiniLM.", "nlp/semaforo.py"],
+            ["4. Muestra la cita", "La frase oficial, copiada tal cual. Sin modelo de lenguaje.", "app/servicio.py"],
+        ],
         "r_youtube": (
             "En YouTube, dentro de un mismo canal, los videos más alejados de lo oficial tienen algo más de "
             "interacción. Es una asociación, no una causa."
@@ -654,16 +708,6 @@ INTERFAZ = {
         "titulo": "Cómo lo hicimos",
         "intro": "Cada parte se validó con un criterio fijado antes de ver los resultados, sin etiquetar datos a mano.",
         "validacion": "Cómo lo validamos",
-        "sin_validacion": "Los resultados de las pruebas no están en este equipo.",
-        "como_titulo": "Cómo funciona",
-        "paso_1": "1. Descargamos",
-        "paso_1_texto": "Comunicados del ENFEN, avisos del Senamhi, notas de cuatro medios y YouTube por su API.",
-        "paso_2": "2. Preparamos",
-        "paso_2_texto": "Limpiamos el texto, asignamos la región y sacamos los datos. Las notas no se guardan.",
-        "paso_3": "3. Comparamos",
-        "paso_3_texto": "Cada dato contra la historia de comunicados. Si no hay datos, medimos la cercanía de tema.",
-        "paso_4": "4. Mostramos",
-        "paso_4_texto": "La app lee resultados ya calculados y enseña la cita oficial. No usa un modelo de lenguaje.",
         "registrado_titulo": "Pruebas anotadas en la documentación",
         "registrado_nota": "Cada criterio se fijó antes de correr la prueba. Se muestran también los que no pasaron.",
         "col_parte": "Parte",
@@ -707,9 +751,7 @@ AYUDAS = (("verificar", "elige_zona_ayuda"), ("verificar", "cuadro_ayuda"), ("ve
           ("glosario", "estados"), ("mapa", "ayuda"), ("mapa", "pie"), ("mapa", "fuentes_nivel"),
           ("mapa", "sin_datos"), ("mapa", "enlace_hoy_ayuda"), ("zona", "guia_intro"), ("zona", "guia_cifras"),
           ("zona", "guia_uso"), ("zona", "guia_limite"), ("zona", "sin_consejos"), ("proposito", "verificar_para"),
-          ("proposito", "verificar_limite"), ("proposito", "preguntar_para"), ("proposito", "preguntar_limite"),
-          ("proposito", "estudio_para"), ("proposito", "estudio_limite"), ("proposito", "metodo_para"),
-          ("proposito", "metodo_limite"))  # fmt: skip
+          ("proposito", "preguntar_para"), ("proposito", "estudio_para"))  # fmt: skip
 
 
 def textos_de_la_interfaz():

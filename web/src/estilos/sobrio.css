@@ -273,36 +273,6 @@ body {
   font-weight: 600;
 }
 
-.revisar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
-  gap: 40px;
-  padding-top: 20px;
-}
-
-.revisar__principal {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 28px;
-  align-content: start;
-  min-width: 0;
-}
-
-.revisar .cuadro {
-  gap: 20px;
-}
-
-.revisar .cuadro textarea {
-  min-height: 104px;
-  border: 1px solid var(--borde-fuerte);
-  border-radius: 6px;
-  font-size: 1rem;
-}
-
-.revisar .cuadro__acciones .boton--grande {
-  flex: 0 1 280px;
-}
-
 .ejemplos-mensaje {
   display: flex;
   flex-wrap: wrap;
@@ -310,34 +280,6 @@ body {
   gap: 8px;
   font-size: 0.9rem;
   color: var(--tinta-3);
-}
-
-.espera {
-  border: 1px solid var(--borde);
-  border-radius: 6px;
-  padding: 14px 16px 4px;
-  color: var(--tinta-2);
-}
-
-.espera ul {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-}
-
-.espera li {
-  display: grid;
-  grid-template-columns: 26px 190px 1fr;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 0;
-  border-top: 1px solid var(--borde);
-  font-size: 0.93rem;
-}
-
-.espera li b {
-  color: var(--tinta);
-  font-weight: 600;
 }
 
 .icono-estado--neutro {
@@ -362,34 +304,6 @@ body {
   font-weight: 700;
 }
 
-.revisar__oficial {
-  display: grid;
-  gap: 18px;
-  align-content: start;
-  padding-left: 28px;
-  border-left: 1px solid var(--borde);
-  min-width: 0;
-}
-
-.revisar__oficial .zona__estado {
-  font-family: var(--fuente);
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-.revisar__nada {
-  color: var(--tinta-3);
-}
-
-.preguntar {
-  display: block;
-  max-width: 824px;
-}
-
-.preguntar > * + * {
-  margin-top: 16px;
-}
-
 .cuadro--pregunta {
   position: static;
   display: flex;
@@ -411,19 +325,6 @@ body {
 .cuadro--pregunta input:focus-visible {
   outline: 2px solid var(--acento);
   outline-offset: 1px;
-}
-
-.cuadro__zona {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-right: auto;
-  font-size: 0.9rem;
-  color: var(--tinta-2);
-}
-
-.cuadro__zona select {
-  width: auto;
 }
 
 .cuadro--pregunta .boton {
@@ -465,127 +366,28 @@ body {
   margin-top: 12px;
 }
 
-.partes a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--toque);
-  padding: 0 14px;
-  border-radius: 6px;
-  text-decoration: none;
-  color: var(--tinta-2);
-  font-weight: 500;
-}
-
-.partes a[aria-current="page"] {
-  background: var(--acento-suave);
-  color: var(--tinta);
-  font-weight: 700;
-}
-
-.vacio {
-  max-width: 760px;
-  margin-top: 20px;
-  padding: 22px 24px;
-  border: 1px solid var(--borde-fuerte);
-  border-radius: 6px;
-}
-
-.vacio h2 {
-  font-size: 1.2rem;
-}
-
-.vacio p {
-  margin-top: 8px;
-  color: var(--tinta-2);
-}
-
-.vacio .vacio__veras {
-  margin-top: 18px;
-  color: var(--tinta);
-  font-weight: 600;
-}
-
-.vacio ul {
-  margin: 8px 0 0;
-  padding-left: 18px;
-  color: var(--tinta-2);
-}
-
-.vacio__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 18px;
-}
-
-.vacio__acciones a {
-  text-decoration: none;
-}
-
-.metodologia .partes {
-  margin-bottom: 16px;
-}
-
 @media (max-width: 1023px) {
   .pantalla {
     padding: 0 16px 90px;
   }
-
-  .revisar {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .revisar__oficial {
-    padding: 20px 0 0;
-    border-left: 0;
-    border-top: 1px solid var(--borde);
-  }
-
-  .espera li {
-    grid-template-columns: 26px 1fr;
-  }
-
-  .espera li > span:last-child {
-    grid-column: 2;
-  }
 }
 
 /* nada de lo que hay dentro puede ensanchar la columna (celular) */
-.revisar .cuadro,
-.revisar__oficial,
-.revisar .zona,
-.revisar .respuesta,
-.revisar .bloque,
-.revisar .que-hacer,
-.revisar .resultado,
-.revisar .resultado__regla,
-.revisar .regla,
-.revisar .regla__cuerpo > ol {
+.pantalla--centro .cuadro,
+.pantalla--centro .respuesta,
+.pantalla--centro .bloque,
+.pantalla--centro .que-hacer,
+.pantalla--centro .resultado,
+.pantalla--centro .resultado__regla,
+.pantalla--centro .regla,
+.pantalla--centro .regla__cuerpo > ol,
+.pantalla--centro .plegado[open] {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.revisar .regla__niveles li {
+.pantalla--centro .regla__niveles li {
   flex-wrap: wrap;
   row-gap: 2px;
-}
-
-/* ---------------------------------------------------------------- Preguntar: ejemplos por grupo */
-
-.grupos {
-  display: grid;
-  gap: 8px;
-}
-
-.grupos__fila {
-  display: grid;
-  grid-template-columns: 130px 1fr;
-  align-items: center;
-  gap: 10px;
-}
-
-.grupos__fila > span {
-  font-size: 0.9rem;
-  font-weight: 600;
 }
 
 .burbuja__ir {
@@ -743,7 +545,6 @@ body {
 }
 
 @media (max-width: 767px) {
-  .grupos__fila,
   .cifras,
   .pasos {
     grid-template-columns: minmax(0, 1fr);
@@ -760,4 +561,230 @@ body {
     text-align: center;
     padding: 0 4px;
   }
+}
+
+/* ---------------------------------------------------------------- una columna, sin relleno */
+
+.pantalla--centro {
+  max-width: 824px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+}
+
+.pantalla--centro > * + * {
+  margin-top: 0;
+}
+
+.pantalla--centro .chips {
+  justify-content: flex-start;
+}
+
+.oficial-hoy {
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 6px;
+  padding: 12px 16px;
+}
+
+.oficial-hoy h2 {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--tinta-3);
+}
+
+.oficial-hoy dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  margin: 6px 0 0;
+}
+
+.oficial-hoy dt {
+  font-size: 0.8rem;
+  color: var(--tinta-3);
+}
+
+.oficial-hoy dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.pantalla--centro .cuadro {
+  display: grid;
+  gap: 10px;
+}
+
+.pantalla--centro .cuadro textarea {
+  min-height: 120px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.pantalla--centro .cuadro__acciones {
+  justify-content: space-between;
+}
+
+.pantalla--centro .cuadro__acciones .boton--grande {
+  flex: 0 1 260px;
+}
+
+.cuadro__antiguo {
+  justify-self: start;
+}
+
+.pantalla--centro .cuadro--pregunta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.pantalla--centro .cuadro--pregunta input {
+  flex: 1 1 320px;
+}
+
+.plegado > summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--toque);
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--acento-texto);
+}
+
+.plegado[open] {
+  display: grid;
+  gap: 10px;
+}
+
+.como {
+  font-size: 0.86rem;
+  color: var(--tinta-3);
+}
+
+.pantalla--estudio {
+  padding-bottom: 8px;
+}
+
+.pantalla--estudio .registrado {
+  max-width: none;
+}
+
+.partes button {
+  min-height: var(--toque);
+  padding: 0 14px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--tinta);
+  font: 600 0.93rem var(--fuente);
+  cursor: pointer;
+}
+
+.partes button:hover {
+  background: var(--acento-suave);
+}
+
+.panorama__titulo {
+  padding-top: 22px;
+  font-size: 1.2rem;
+}
+
+.registrado {
+  scroll-margin-top: 70px;
+}
+
+.fuentes {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fuentes li {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 4px 20px;
+  padding: 12px 16px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 6px;
+}
+
+.fuentes h3 {
+  font-size: 1rem;
+}
+
+.fuentes__dato {
+  grid-column: 1;
+  grid-row: 2 / span 2;
+  font-size: 0.86rem;
+  color: var(--acento-texto);
+  font-weight: 600;
+}
+
+.fuentes dl {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.fuentes dt {
+  font-size: 0.78rem;
+  color: var(--tinta-3);
+}
+
+.fuentes dd {
+  margin: 0;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.codigo,
+.pasos code {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.82rem;
+}
+
+.pasos code {
+  color: var(--tinta-3);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .fuentes li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fuentes__dato,
+  .fuentes dl {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .fuentes dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pantalla--estudio .registrado + .registrado__nota {
+  margin-top: 12px;
+}
+
+/* con el detalle abierto la cita ya está dentro: no se repite */
+.respuesta:has(.detalle:not([hidden])) > .frase-oficial {
+  display: none;
+}
+
+/* el desplegable ya se llama «Qué hacer»: el título interior queda solo para lectores de pantalla */
+.plegado .que-hacer > h2 {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }

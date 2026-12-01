@@ -311,7 +311,6 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
           <h1>{sitio}</h1>
           <p>{tipoLugar}</p>
           <p className="cuando">{`${nombreDia(e.dia)}, ${larga(DIAS[e.dia])}`}</p>
-          <p className="intro">{Z.intro}</p>
           <div className="alerta">
             <Marca n={max} />
             <div>
@@ -365,16 +364,20 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
         </div>
 
         <div className="parte">
-          <div className="titulo"><h2>{Z.avisos}</h2></div>
-          {lista.length ? lista.map(({ a, n }) => (
-            <article key={a.numero} className="aviso">
-              <Marca n={n} />
-              <div>
-                <b>{frase(a.titulo)}</b>
-                <Fuera url={a.url}>{llenar(Z.leer_aviso, { numero: a.numero })}</Fuera>
-              </div>
-            </article>
-          )) : <p className="nota">{llenar(Z.no_hay_avisos, { dia: nombreDia(e.dia).toLowerCase() })}</p>}
+          {lista.length ? (
+            <details key={sitio}>
+              <summary>{llenar(Z.avisos_n, { n: lista.length })}</summary>
+              {lista.map(({ a, n }) => (
+                <article key={a.numero} className="aviso">
+                  <Marca n={n} />
+                  <div>
+                    <b>{frase(a.titulo)}</b>
+                    <Fuera url={a.url}>{llenar(Z.leer_aviso, { numero: a.numero })}</Fuera>
+                  </div>
+                </article>
+              ))}
+            </details>
+          ) : <p className="nota">{llenar(Z.no_hay_avisos, { dia: nombreDia(e.dia).toLowerCase() })}</p>}
         </div>
 
         <div className="parte">

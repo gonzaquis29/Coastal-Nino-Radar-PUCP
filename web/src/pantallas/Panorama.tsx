@@ -10,9 +10,7 @@ import { GraficoTemas } from "../graficos/Temas";
 import { GraficoYoutube } from "../graficos/Youtube";
 import { registrar } from "../registro/registro";
 import { hoy, T } from "../textos";
-import { Enlace } from "../App";
-import { PartesEstudio } from "../componentes/PartesEstudio";
-import { Hallazgos } from "../componentes/Estudio";
+import { ComoFunciona, Hallazgos, Pruebas } from "../componentes/Estudio";
 import { Proposito } from "../componentes/Proposito";
 import "../estilos/panorama.css";
 
@@ -73,41 +71,51 @@ export default function Panorama() {
     pedir("filtradas", f);
   };
 
+  // /metodologia abre la misma página en las pruebas
+  useEffect(() => {
+    if (window.location.pathname === "/metodologia") document.getElementById("pruebas")?.scrollIntoView?.();
+  }, []);
+
   const hay = (s: Seccion) => cargando.has(s);
   // sin las notas ni los videos del equipo, los gráficos saldrían vacíos: se explica en su lugar
   const sinDatos =
     datos.linea?.semanas.length === 0 && datos.citas?.medios.length === 0 && datos.reaccion?.comunicados.length === 0 &&
     !filtros.desde && !filtros.hasta && !filtros.macroregion;
+  const partes = [["como", T.panorama.parte_como], ["resultados", T.panorama.parte_resultados], ["pruebas", T.panorama.parte_pruebas]];
+  const cabeza = (
+    <div className="pantalla pantalla--estudio">
+      <Proposito seccion="estudio" />
+      <div className="partes" role="group" aria-label={T.panorama.partes}>
+        {partes.map(([id, nombre]) => (
+          <button key={id} type="button" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}>
+            {nombre}
+          </button>
+        ))}
+      </div>
+      <ComoFunciona />
+    </div>
+  );
+  const pie = (
+    <div className="pantalla pantalla--estudio">
+      <Pruebas />
+    </div>
+  );
   if (sinDatos) {
-    const preguntas = [T.panorama.a_titulo, T.panorama.b_titulo, T.panorama.c_titulo, T.panorama.d_titulo, T.panorama.e_titulo, T.panorama.f_titulo];
     return (
-      <div className="pantalla">
-        <Proposito seccion="estudio" />
-        <PartesEstudio actual="panorama" />
-        <Hallazgos />
-        <section className="vacio" aria-labelledby="titulo-vacio">
-          <h2 id="titulo-vacio">{T.panorama.vacio_titulo}</h2>
-          <p>{T.panorama.vacio_texto}</p>
-          <p className="vacio__veras">{T.panorama.vacio_veras}</p>
-          <ul>
-            {preguntas.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-          <div className="vacio__acciones">
-            <Enlace href="/mapa" className="boton">{T.comun.nav_mapa}</Enlace>
-            <Enlace href="/" className="boton boton--sutil">{T.comun.nav_verificar}</Enlace>
-          </div>
-        </section>
+      <div>
+        {cabeza}
+        <div className="pantalla pantalla--estudio" id="resultados">
+          <Hallazgos />
+          <p className="registrado__nota">{T.panorama.sin_graficos}</p>
+        </div>
+        {pie}
       </div>
     );
   }
   return (
     <div className="panorama">
-      <div className="envoltura-ancha">
-        <Proposito seccion="estudio" />
-        <PartesEstudio actual="panorama" />
-      </div>
+      {cabeza}
+      <h2 className="envoltura-ancha panorama__titulo" id="resultados">{T.panorama.parte_resultados}</h2>
 
       <section className="hallazgos envoltura-ancha" aria-labelledby="titulo-hallazgos">
         <h2 id="titulo-hallazgos" className="solo-lectores">
@@ -133,6 +141,7 @@ export default function Panorama() {
         {datos.citas ? <GraficoCitas datos={datos.citas} /> : <Hueco medio />}
         {datos.youtube ? <GraficoYoutube datos={datos.youtube} cargando={hay("youtube")} /> : <Hueco />}
       </div>
+      {pie}
     </div>
   );
 }
