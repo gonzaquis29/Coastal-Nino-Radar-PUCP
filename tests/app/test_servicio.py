@@ -178,6 +178,23 @@ def test_preguntar_estado(monkeypatch, app):
     assert respuesta(app, "estado_vigente") == "No hay un comunicado del ENFEN para el 24 de noviembre de 2026."
 
 
+def test_preguntar_avisos_sin_zona_resume_el_pais(monkeypatch, app):
+    r = {"herramienta": "estado_vigente", "citas": [], "parametros": PARAMETROS, "texto": ""}
+    aviso = {"numero": 9, "titulo": "Lluvia en la sierra", "nivel": "rojo", "fin": "2026-11-26T23:59"}
+    monkeypatch.setattr(agente, "responder", lambda consulta, hoy, perfil: r)
+    monkeypatch.setattr(s.monitoreo, "avisos_del_pais", lambda fecha: [aviso])
+    salida = app.preguntar("que alarmas tenemos para hoy?", "2026-11-24", "lima")
+    assert (
+        "en todo el Perú:\n• N.° 9, de lluvia en la sierra, con nivel rojo, hasta el 26 de noviembre" in salida["texto"]
+    )
+    assert salida["entendido"]["macroregion_texto"] == "Todo el Perú"
+    # si nombra una zona, responde por esa zona
+    salida = app.preguntar("¿Qué alarmas hay en Lima?", "2026-11-24", "lima")
+    assert "todo el Perú" not in salida["texto"] and salida["entendido"]["macroregion_texto"] != "Todo el Perú"
+    monkeypatch.setattr(s.monitoreo, "avisos_del_pais", lambda fecha: [])
+    assert "en el país" in app.preguntar("¿Qué alertas hay?", "2026-11-24", "lima")["texto"]
+
+
 def test_preguntar_las_demas_herramientas(app):
     t = tx.PREGUNTAR
     assert respuesta(app, "buscar_oficial", ["c"]).startswith("Esto dicen")

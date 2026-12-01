@@ -71,6 +71,25 @@ PREFIJO_CONTRASTE = re.compile(
     r"^\s*(?:¿\s*)?(?:es cierto que|es verdad que|le[ií] que|dicen que|un video dice que)\s*", re.I
 )
 
+# Preguntar por lo que rige ahora («¿qué alarmas hay hoy?») se responde con los avisos y el estado vigente, aunque la
+# palabra no esté en el vocabulario del tema (regla del 1-dic). Se busca sobre el texto sin tildes y en minúsculas.
+AVISO = r"(?:alarmas?|alertas?|avisos?|advertencias?)"
+AHORA = r"(?:hoy|ahora|manana|hay|tenemos|tengo|estamos|vigentes?|activ[oa]s?|rigen?)"
+PIDE_AVISOS = re.compile(
+    rf"\b{AVISO}\b.*\b{AHORA}\b|\b{AHORA}\b.*\b{AVISO}\b|"
+    r"^\W*(?:(?:dime|muestrame) )?(?:(?:las|los|que) )?(?:alarmas|alertas|avisos|advertencias)"
+    r"(?: (?:en|para|de) |(?: \w+){0,2}\W*$)|"
+    r"\bque (?:esta )?pasa(?:ndo)? (?:hoy|ahora) en (?:mi|la) (?:zona|region|provincia)\b|"
+    r"\b(?:hay|tenemos)(?: algun)? peligros? (?:hoy|ahora|manana|en)\b|"
+    r"\bpeligros?(?: hay| tenemos)?(?: para)? (?:hoy|ahora|manana)\b|\bque (?:rige|esta vigente) (?:hoy|ahora|manana)\b"
+)
+# con estas palabras la pregunta pide otra cosa (un consejo, un tema o un pronóstico) o no es sobre el tiempo
+NO_PIDE_AVISOS = re.compile(
+    r"que (?:hago|hacemos|debo|deberia)|como (?:me )?(?:preparo|actuo)|recomiend|sugier|aconsej|"
+    r"enfen dice|dice el enfen|tiene razon|ya no hay|\bdic(?:e|en) que\b|"
+    r"\b(?:celular|despertador|reloj|telefono|carro|auto|robo|pesca|anchoveta|agricultura|dengue|verano|invierno)\b"
+)
+
 # Neutralización para el clasificador: la región y la fecha no dicen qué herramienta se pide
 LUGARES = re.compile(r"\b(?:la costa norte|la costa centro|la costa|lima|piura|tumbes|paita|lambayeque|arequipa|norte|"
                      r"sur)\b", re.I)  # fmt: skip
@@ -154,6 +173,11 @@ def texto_a_contrastar(consulta):
 # ---------------------------------------------------------------- enrutador
 
 
+def pide_avisos(consulta):
+    llano = sin_tildes(consulta or "").lower()
+    return bool(PIDE_AVISOS.search(llano)) and not NO_PIDE_AVISOS.search(llano)
+
+
 def normal(texto):
     t = sin_tildes(texto).lower()
     return FECHAS.sub(" FECHA ", LUGARES.sub(" LUGAR ", t))
@@ -180,12 +204,15 @@ class Enrutador:
     def elegir(self, consulta):
         """(herramienta, origen de la decisión)."""
         llano = sin_tildes(consulta)
-        if not dominio.en_pregunta(consulta):  # el vocabulario del tema vive en radar.comun.dominio
+        avisos = pide_avisos(consulta)
+        if not avisos and not dominio.en_pregunta(consulta):  # el vocabulario del tema vive en radar.comun.dominio
             return FUERA, "regla: fuera del dominio"
         if CONTRASTE.search(consulta):
             return "medir_discrepancia", "regla: texto para contrastar"
         if RECOMENDACION.search(llano) and not RECOMIENDA_OFICIAL.search(llano):
             return "recomendar", "regla: pedido de recomendación"
+        if avisos:
+            return "estado_vigente", "regla: avisos vigentes"
         return str(self.clasificador.predict(self.rasgos([normal(consulta)]))[0]), "clasificador"
 
 

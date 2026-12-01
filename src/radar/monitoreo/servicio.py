@@ -41,6 +41,11 @@ def avisos_del_departamento(fecha, departamento):
     return _avisos_en(fecha, {departamento})
 
 
+def avisos_del_pais(fecha):
+    """Lo mismo que avisos_de_hoy, para todo el país (cada aviso con su nivel más alto)."""
+    return _avisos_en(fecha, {x[0] for x in vo.distritos()})
+
+
 def _avisos_en(fecha, departamentos):
     ahora = dt.datetime.now(config.LIMA)
     guardado = leer_json(config.ARCHIVO_MONITOREO)

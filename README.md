@@ -17,11 +17,11 @@ Cambios hechos después del congelamiento del 27-nov. Están en `version-final`;
 |----------|----------|--------|
 | Mi zona (`/mapa`) | Avisos del Senamhi de hoy y los dos días siguientes por región, provincia o distrito; cifras por región natural con el aviso de origen; estado de El Niño según el ENFEN | Los avisos se actualizan cada 30 min con la app abierta |
 | Revisar un mensaje (`/`) | Compara un texto con el comunicado vigente del ENFEN y muestra la frase oficial; los consejos por lugar van plegados debajo del resultado | Funciona, con los límites de abajo |
-| Preguntar (`/preguntar`) | Responde con textos literales del ENFEN y el resumen de avisos, y dice qué herramienta usó | Funciona, con los límites de abajo |
+| Preguntar (`/preguntar`) | Responde con textos literales del ENFEN y el resumen de avisos (de todo el país si no hay zona), y dice qué herramienta usó | Funciona, con los límites de abajo |
 | El estudio (`/panorama`; `/metodologia` abre la misma página en las pruebas) | Una sola página: cómo se captura y procesa cada fuente (módulo y archivo), resultados y pruebas | Sin los archivos de datos muestra las cifras y pruebas anotadas en `docs/`, no gráficos |
 
 - Diseño nuevo en toda la app: fuente Figtree, fondo blanco y solo modo claro. El mapa es un SVG propio, sin recursos externos.
-- Pruebas: 767 de `pytest` (2 omitidas y 1 `lento` sin correr) y 32 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos se recorrieron en el navegador a 1366, 1024 y 375 px, sin fallas graves de accesibilidad (axe).
+- Pruebas: 794 de `pytest` (2 omitidas y 1 `lento` sin correr) y 32 de `npm test`; `ruff` y `npm run build` sin errores. Los flujos se recorrieron en el navegador a 1366, 1024 y 375 px, sin fallas graves de accesibilidad (axe).
 - Los datos del mapa no se versionan. `python -m radar.app` los descarga al abrir (si tienen más de 30 min) y cada 30 min, en un proceso aparte; `--sin-actualizar` lo desactiva. La API sigue sin pedir nada a internet. La cabecera muestra la hora de la última descarga y avisa si falló.
 
 ### Qué datos faltan o están desactualizados
@@ -34,6 +34,7 @@ Cambios hechos después del congelamiento del 27-nov. Están en `version-final`;
 ### Qué falta o no funciona bien
 - Las cifras de cada aviso se sacan de su texto con reglas: si el Senamhi cambia la redacción, saldrá «Sin cifra».
 - **Revisar** no reconoció como dato frases como «El ENFEN declara no activo El Niño costero», «Ya no hay alerta» o «terminará en abril de 2027»: responde «No trae un dato que podamos comparar».
+- **Preguntar** reconoce desde el 1-dic las preguntas por alarmas, alertas, avisos o peligros con una regla aparte; los criterios del agente (A1 a A5) no se volvieron a medir.
 - **Preguntar** elige entre pocas respuestas fijas: a preguntas muy concretas (la temperatura de un distrito) responde con avisos o párrafos generales. Para una región sin consejos del ENFEN (Cusco) muestra los de Lima y Callao, que pueden hablar de lugares de la costa norte.
 - La primera pregunta tras abrir la app puede tardar unos 4 s; las siguientes, menos de 1 s. Antes de presentar conviene hacer una.
 - Los criterios P, U e I no se volvieron a medir con las pantallas nuevas: `npm run medir` se detiene en El estudio por los datos faltantes y no cubre Mi zona.

@@ -341,16 +341,21 @@ class Servicio:
                           "url": doc["url"] if doc else self._url_aviso(c["documento"])})  # fmt: skip
         p = r["parametros"]
         lugar = lugar_de_la_pregunta(consulta, departamento)
-        texto = self.texto_de_respuesta(r, p, lugar) if r["herramienta"] != agente.FUERA else r["texto"]
+        # sin zona elegida ni nombrada, «¿qué avisos hay?» se contesta con los de todo el país
+        pais = (r["herramienta"] == "estado_vigente" and not lugar and not departamento
+                and agente.macroregion_de(consulta) is None)  # fmt: skip
+        del_pais = monitoreo.avisos_del_pais(p["fecha"]) if pais else None
+        texto = r["texto"] if r["herramienta"] == agente.FUERA else self.texto_de_respuesta(r, p, lugar, del_pais)
         return {"herramienta": r["herramienta"], "texto": texto, "citas": citas,
                 "entendido": {"fecha": p["fecha"], "fecha_texto": fecha_texto(p["fecha"]),
                               "macroregion": p["macroregion"],
                               "macroregion_texto": nombre_departamento(lugar) if lugar
+                              else tx.PREGUNTAR["pais"] if del_pais is not None
                               else tx.MACROREGIONES.get(p["macroregion"], p["macroregion"]),
                               "interes": p["interes"],
                               "interes_texto": tx.INTERESES.get(p["interes"], "")}}  # fmt: skip
 
-    def texto_de_respuesta(self, r, p, lugar=None):
+    def texto_de_respuesta(self, r, p, lugar=None, del_pais=None):
         """La respuesta del agente en palabras simples (radar.app.textos), con fechas largas y sin ids."""
         t, fecha = tx.PREGUNTAR, fecha_texto(p["fecha"])
         region = tx.MACROREGIONES.get(p["macroregion"], p["macroregion"])
@@ -365,8 +370,11 @@ class Servicio:
             del_lugar = monitoreo.avisos_del_departamento(p["fecha"], lugar) if lugar else None
             if del_lugar is not None:
                 region = nombre_departamento(lugar)
-            avisos = "\n".join(t["aviso"].format(numero=a["numero"], titulo=a["titulo"].lower(), nivel=a["nivel"])
-                               for a in (e["avisos"] if del_lugar is None else del_lugar))  # fmt: skip
+            if del_pais is not None:
+                lista = "\n".join(linea_de_aviso(a) for a in del_pais)
+                partes.append(t["avisos_pais"].format(avisos=lista) if lista else t["sin_avisos_pais"])
+                return " ".join(partes)
+            avisos = "\n".join(linea_de_aviso(a) for a in (e["avisos"] if del_lugar is None else del_lugar))
             partes.append(t["avisos"].format(region=region, avisos=avisos) if avisos
                           else t["sin_avisos"].format(region=region))  # fmt: skip
             return " ".join(partes)
@@ -390,6 +398,15 @@ class Servicio:
     def _url_aviso(self, doc_id):
         aviso = self.corpus.avisos.get(doc_id)
         return aviso["url"] if aviso else None
+
+
+def linea_de_aviso(a):
+    """«• N.° 7, de lluvias, con nivel naranja, hasta el 2 de diciembre»."""
+    t = tx.PREGUNTAR
+    linea = t["aviso"].format(numero=a["numero"], titulo=a["titulo"].lower(), nivel=a["nivel"])
+    if a.get("fin"):
+        linea += t["aviso_hasta"].format(fin=fecha_texto(a["fin"][:10]).rsplit(" de ", 1)[0])
+    return linea
 
 
 def nombre_departamento(departamento):

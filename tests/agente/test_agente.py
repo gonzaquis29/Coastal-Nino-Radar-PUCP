@@ -64,6 +64,59 @@ def test_reglas(consulta, esperada):
         assert EnrutadorSinModelo().elegir(consulta)[0] == esperada
 
 
+@pytest.mark.parametrize(
+    "consulta",
+    [
+        "que alarmas tenemos para hoy?",
+        "¿Qué alertas hay hoy?",
+        "¿Hay alguna alarma hoy en Piura?",
+        "que avisos hay",
+        "¿Qué peligros hay hoy?",
+        "¿Qué advertencias rigen hoy?",
+        "¿Qué rige hoy?",
+        "¿Estamos en alerta?",
+        "alarmas para mañana",
+        "¿Hay algún aviso vigente en mi zona?",
+        "¿Tenemos alerta roja ahora?",
+        "¿Hay peligro hoy en Lima?",
+        "dime las alertas de Cusco",
+        "¿Qué avisos del Senamhi están activos?",
+        "Alertas",
+        "alarmas piura",
+        "que esta pasando hoy en mi zona",
+    ],
+)
+def test_preguntar_por_las_alertas_da_los_avisos(consulta):
+    assert EnrutadorSinModelo().elegir(consulta) == ("estado_vigente", "regla: avisos vigentes")
+
+
+@pytest.mark.parametrize(
+    "consulta",
+    [
+        "¿Qué hora es?",
+        "pon una alarma en mi celular para mañana",
+        "¿Hay alarma de robo hoy?",
+        "¿Quién ganó el partido de hoy?",
+        "¿Hay peligro de que suba el dólar?",
+    ],
+)
+def test_lo_que_no_es_un_aviso_sigue_fuera(consulta):
+    assert EnrutadorSinModelo().elegir(consulta)[0] == ag.FUERA
+
+
+@pytest.mark.parametrize(
+    "consulta",
+    [
+        "¿Qué hago si hay alerta de huaico?",
+        "¿Qué dice el ENFEN sobre la pesca?",
+        "¿Hay peligro de lluvias en el verano?",
+        "Un vecino dice que ya no hay alerta. ¿Tiene razón?",
+    ],
+)
+def test_consejos_temas_y_pronosticos_no_son_la_regla_de_avisos(consulta):
+    assert not ag.pide_avisos(consulta)
+
+
 def test_normal_neutraliza_lugar_y_fecha():
     assert ag.normal("¿Hay aviso en Piura el 15 de marzo?") == "¿hay aviso en  LUGAR  el  FECHA ?"
 

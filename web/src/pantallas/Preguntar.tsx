@@ -128,7 +128,8 @@ export default function Preguntar() {
                 </p>
                 <p className="burbuja__texto">{h.respuesta.texto.replaceAll("N.° ", "N.\u2060°\u00a0")}</p>
                 <Citas r={h.respuesta} />
-                {h.respuesta.herramienta !== "fuera_de_alcance" && DEL_TIEMPO.test(h.pregunta) && (
+                {h.respuesta.herramienta !== "fuera_de_alcance" &&
+                  (h.respuesta.herramienta === "estado_vigente" || DEL_TIEMPO.test(h.pregunta)) && (
                   <Enlace href="/mapa" className="burbuja__ir">{T.preguntar.ver_mi_zona}</Enlace>
                 )}
                 {h.respuesta.herramienta === "medir_discrepancia" && (
