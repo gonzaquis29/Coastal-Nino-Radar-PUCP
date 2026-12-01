@@ -96,6 +96,13 @@ python -m radar.app          # http://localhost:8000
 - Preguntar elige entre pocas respuestas fijas; con preguntas muy concretas responde con avisos o párrafos generales.
 - No hubo pruebas con usuarios.
 
+## Uso de inteligencia artificial
+
+Se usaron asistentes de IA generativa (Claude, de Anthropic, con Claude Code) para **acelerar la codificación, el análisis
+y la documentación**. Las decisiones de diseño, los criterios de validación y la revisión de lo producido fueron de los
+integrantes del equipo. Los prompts esenciales están registrados en [docs/prompts.md](docs/prompts.md). La app en sí
+**no usa un modelo generativo al responder**: sus respuestas son plantillas con citas literales de los comunicados.
+
 ## Documentación
 
 - [docs/GUIA-LOCAL.md](docs/GUIA-LOCAL.md): comandos para correr, probar y actualizar.
