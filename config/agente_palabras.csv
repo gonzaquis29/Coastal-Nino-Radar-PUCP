@@ -1,0 +1,118 @@
+grupo,patron
+tema,enfen
+tema,senamhi
+tema,clima
+tema,lluvi
+tema,precipitac
+tema,calor
+tema,temperatura
+tema,\bmar\b
+tema,pesca
+tema,pescador
+tema,anchoveta
+tema,aviso
+tema,alerta
+tema,huaico
+tema,inundac
+tema,oleaje
+tema,friaje
+tema,sequ[ií]a
+tema,caudal
+tema,\brios?\b
+tema,desborde
+tema,verano
+tema,meteorol
+tema,comunicado
+tema,emergencia
+tema,prevenci
+tema,tsm
+tema,fenomeno
+tema,costa(?!\s+(?:rica|21)\b)
+tema,vigilancia
+tema,calid[oa]s?\b
+tema,pacifico
+tema,agricul
+tema,llov
+tema,llue
+tema,inunda
+tema,preven
+tema,quebrada
+tema,oceanic
+tema,anomal
+tema,evento
+tema,olas? de
+tema,pronostic
+tema,huayco
+tema,desembarc
+tema,embarcac
+contraste,es cierto
+contraste,es verdad
+contraste,es correcto
+contraste,verific
+contraste,le[ií] que
+contraste,dicen que
+contraste,coincide con lo oficial
+contraste,confiable es esto
+contraste,"[\""“”«»]"
+recomendacion,recomiend
+recomendacion,sugier
+recomendacion,\b(?:debo|deberia) (?:leer|revisar|seguir|consultar)
+recomendacion,\bfuentes\b
+recomendacion,donde (?:me )?informo
+interes_pesca,pesca
+interes_pesca,pescador
+interes_pesca,anchoveta
+interes_pesca,\bmar\b
+interes_lluvias,lluvi
+interes_lluvias,inundac
+interes_lluvias,huaico
+interes_lluvias,\brios?\b
+interes_lluvias,caudal
+interes_lluvias,precipitac
+interes_calor,calor
+interes_calor,temperatura
+interes_prevencion,prevenci
+interes_prevencion,prepar
+interes_prevencion,emergencia
+aviso_nombre,alarmas?
+aviso_nombre,alertas?
+aviso_nombre,avisos?
+aviso_nombre,advertencias?
+aviso_momento,hoy
+aviso_momento,ahora
+aviso_momento,manana
+aviso_momento,hay
+aviso_momento,tenemos
+aviso_momento,tengo
+aviso_momento,estamos
+aviso_momento,vigentes?
+aviso_momento,activ[oa]s?
+aviso_momento,rigen?
+aviso_frase,"^\W*(?:(?:dime|muestrame) )?(?:(?:las|los|que) )?(?:alarmas|alertas|avisos|advertencias)(?: (?:en|para|de) |(?: \w+){0,2}\W*$)"
+aviso_frase,\bque (?:esta )?pasa(?:ndo)? (?:hoy|ahora) en (?:mi|la) (?:zona|region|provincia)\b
+aviso_frase,\b(?:hay|tenemos)(?: algun)? peligros? (?:hoy|ahora|manana|en)\b
+aviso_frase,\bpeligros?(?: hay| tenemos)?(?: para)? (?:hoy|ahora|manana)\b
+aviso_frase,\bque (?:rige|esta vigente) (?:hoy|ahora|manana)\b
+no_es_aviso,que (?:hago|hacemos|debo|deberia)
+no_es_aviso,como (?:me )?(?:preparo|actuo)
+no_es_aviso,recomiend
+no_es_aviso,sugier
+no_es_aviso,aconsej
+no_es_aviso,enfen dice
+no_es_aviso,dice el enfen
+no_es_aviso,tiene razon
+no_es_aviso,ya no hay
+no_es_aviso,\bdic(?:e|en) que\b
+no_es_aviso_palabra,celular
+no_es_aviso_palabra,despertador
+no_es_aviso_palabra,reloj
+no_es_aviso_palabra,telefono
+no_es_aviso_palabra,carro
+no_es_aviso_palabra,auto
+no_es_aviso_palabra,robo
+no_es_aviso_palabra,pesca
+no_es_aviso_palabra,anchoveta
+no_es_aviso_palabra,agricultura
+no_es_aviso_palabra,dengue
+no_es_aviso_palabra,verano
+no_es_aviso_palabra,invierno

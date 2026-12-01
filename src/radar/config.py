@@ -124,6 +124,7 @@ MAX_BYTES = 30_000_000
 PERSONAS = ("gonzalo", "joseph")
 
 # ---------------------------------------------------------------- referencias editables (config/*.csv)
+ARCHIVO_PALABRAS_AGENTE = DIR_CONFIG / "agente_palabras.csv"  # con qué palabras entiende Preguntar
 ARCHIVO_REGIONES = DIR_CONFIG / "regiones.csv"
 ARCHIVO_ESTACIONES = DIR_CONFIG / "estaciones_costa.csv"
 ARCHIVO_TERMINOS = DIR_CONFIG / "terminos_titulo.csv"

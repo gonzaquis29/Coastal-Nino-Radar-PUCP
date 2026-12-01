@@ -29,6 +29,7 @@ from radar import config
 from radar.agente import herramientas as h
 from radar.comun import dominio
 from radar.comun.archivos import escribir_csv, leer_csv
+from radar.comun.palabras import alternativas
 from radar.comun.regiones import COSTA_CENTRO, COSTA_NORTE, LIMA_Y_CALLAO, regiones_mencionadas
 from radar.comun.registro import configurar
 from radar.comun.texto import ahora, sin_tildes
@@ -59,12 +60,10 @@ MUESTRA = "agente-9nov"
 TITULARES_POR_GRUPO = 100
 PERFIL = {"macroregion": COSTA_NORTE, "interes": "prevencion"}
 
-CONTRASTE = re.compile(r"es cierto|es verdad|es correcto|verific|le[ií] que|dicen que|coincide con lo oficial|"
-                       r"confiable es esto|[\"“”«»]", re.I)  # fmt: skip
+CONTRASTE = re.compile(alternativas("contraste"), re.I)
 CITA_ENTRE_COMILLAS = re.compile(r"[\"“«]([^\"”»]{8,})[\"”»]")
 # Ronda b: pedidos de recomendación (sin tildes), salvo que quien recomienda sea una fuente oficial
-RECOMENDACION = re.compile(r"recomiend|sugier|\b(?:debo|deberia) (?:leer|revisar|seguir|consultar)|\bfuentes\b|"
-                           r"donde (?:me )?informo", re.I)  # fmt: skip
+RECOMENDACION = re.compile(alternativas("recomendacion"), re.I)
 RECOMIENDA_OFICIAL = re.compile(r"(?:recomiend|sugier|aconsej)\w*\s+(?:el|la|los|las)\s+(?:enfen|senamhi|comunicado|"
                                 r"aviso|autoridad|gobierno|indeci)", re.I)  # fmt: skip
 PREFIJO_CONTRASTE = re.compile(
@@ -72,23 +71,12 @@ PREFIJO_CONTRASTE = re.compile(
 )
 
 # Preguntar por lo que rige ahora («¿qué alarmas hay hoy?») se responde con los avisos y el estado vigente, aunque la
-# palabra no esté en el vocabulario del tema (regla del 1-dic). Se busca sobre el texto sin tildes y en minúsculas.
-AVISO = r"(?:alarmas?|alertas?|avisos?|advertencias?)"
-AHORA = r"(?:hoy|ahora|manana|hay|tenemos|tengo|estamos|vigentes?|activ[oa]s?|rigen?)"
-PIDE_AVISOS = re.compile(
-    rf"\b{AVISO}\b.*\b{AHORA}\b|\b{AHORA}\b.*\b{AVISO}\b|"
-    r"^\W*(?:(?:dime|muestrame) )?(?:(?:las|los|que) )?(?:alarmas|alertas|avisos|advertencias)"
-    r"(?: (?:en|para|de) |(?: \w+){0,2}\W*$)|"
-    r"\bque (?:esta )?pasa(?:ndo)? (?:hoy|ahora) en (?:mi|la) (?:zona|region|provincia)\b|"
-    r"\b(?:hay|tenemos)(?: algun)? peligros? (?:hoy|ahora|manana|en)\b|"
-    r"\bpeligros?(?: hay| tenemos)?(?: para)? (?:hoy|ahora|manana)\b|\bque (?:rige|esta vigente) (?:hoy|ahora|manana)\b"
-)
+# palabra no esté en el vocabulario del tema (regla del 1-dic). Las palabras están en config/agente_palabras.csv.
+AVISO = rf"(?:{alternativas('aviso_nombre')})"
+AHORA = rf"(?:{alternativas('aviso_momento')})"
+PIDE_AVISOS = re.compile(rf"\b{AVISO}\b.*\b{AHORA}\b|\b{AHORA}\b.*\b{AVISO}\b|{alternativas('aviso_frase')}")
 # con estas palabras la pregunta pide otra cosa (un consejo, un tema o un pronóstico) o no es sobre el tiempo
-NO_PIDE_AVISOS = re.compile(
-    r"que (?:hago|hacemos|debo|deberia)|como (?:me )?(?:preparo|actuo)|recomiend|sugier|aconsej|"
-    r"enfen dice|dice el enfen|tiene razon|ya no hay|\bdic(?:e|en) que\b|"
-    r"\b(?:celular|despertador|reloj|telefono|carro|auto|robo|pesca|anchoveta|agricultura|dengue|verano|invierno)\b"
-)
+NO_PIDE_AVISOS = re.compile(rf"{alternativas('no_es_aviso')}|\b(?:{alternativas('no_es_aviso_palabra')})\b")
 
 # Neutralización para el clasificador: la región y la fecha no dicen qué herramienta se pide
 LUGARES = re.compile(r"\b(?:la costa norte|la costa centro|la costa|lima|piura|tumbes|paita|lambayeque|arequipa|norte|"
@@ -114,11 +102,9 @@ DESCRIPCIONES = {
         "sugerir fuentes confiables para un perfil como pescador o vecino de una región",
     ),
 }
-INTERESES = (
-    ("pesca", re.compile(r"pesca|pescador|anchoveta|\bmar\b", re.I)),
-    ("lluvias", re.compile(r"lluvi|inundac|huaico|\brios?\b|caudal|precipitac", re.I)),
-    ("calor", re.compile(r"calor|temperatura", re.I)),
-    ("prevencion", re.compile(r"prevenci|prepar|emergencia", re.I)),
+INTERESES = tuple(
+    (nombre, re.compile(alternativas(f"interes_{nombre}"), re.I))
+    for nombre in ("pesca", "lluvias", "calor", "prevencion")
 )
 MESES = recuperador.MESES
 FECHA = re.compile(r"(\d{1,2}) de (" + "|".join(MESES) + r")(?: de (20\d\d))?", re.I)

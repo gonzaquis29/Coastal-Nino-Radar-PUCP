@@ -6,19 +6,13 @@ cercanía de un texto que no trata del tema (docs/app/definicion.md, sección 9)
 
 import re
 
+from radar.comun.palabras import alternativas
 from radar.comun.texto import sin_tildes
 from radar.noticias import rasgos
 
 # Las palabras del agente (ronda c), sin "niño": eso se decide aparte. Correcciones del 23-nov (sección 9.3):
 # "calid" aceptaba "calidad" y "costa" aceptaba "Costa Rica"; el "nino\b" sin \b inicial, "femenino".
-PALABRAS = re.compile(
-    r"enfen|senamhi|clima|lluvi|precipitac|calor|temperatura|\bmar\b|pesca|pescador|anchoveta|aviso|"
-    r"alerta|huaico|inundac|oleaje|friaje|sequ[ií]a|caudal|\brios?\b|desborde|verano|meteorol|comunicado|emergencia|"
-    r"prevenci|tsm|fenomeno|costa(?!\s+(?:rica|21)\b)|"
-    r"vigilancia|calid[oa]s?\b|pacifico|agricul|llov|llue|inunda|preven|quebrada|oceanic|anomal|evento|olas? de|"
-    r"pronostic|huayco|desembarc|embarcac",
-    re.I,
-)
+PALABRAS = re.compile(alternativas("tema"), re.I)  # config/agente_palabras.csv
 # En una pregunta a esta app, "el niño" casi siempre es el fenómeno (aunque esté en minúsculas)
 NINO_EN_PREGUNTA = re.compile(r"\bni[nñ][oa]\b", re.I)
 # En un texto pegado, "niño" cuenta solo si nombra el fenómeno: la regla de rasgos o estas formas en cualquier caja
