@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { api, enlaceSeguro } from "../api/cliente";
+import { MAGNITUDES } from "../graficos/comun";
 import type { Interes, Macroregion, Resultado as R } from "../api/tipos";
 import { AvisoError } from "../componentes/Aviso";
 import { Cita } from "../componentes/Cita";
@@ -36,11 +37,18 @@ function textoDelEnlace(): string {
 // lo escrito y su resultado sobreviven al cambiar de pestaña (solo en memoria: nada se guarda en el equipo)
 let memoria: { texto: string; fecha: string; datos: R; pedido: { texto: string; zona: Macroregion; fecha: string } } | null = null;
 
-const EJEMPLOS = [
-  [T.verificar.ejemplo_a, T.verificar.ejemplo_a_texto],
-  [T.verificar.ejemplo_b, T.verificar.ejemplo_b_texto],
-  [T.verificar.ejemplo_c, T.verificar.ejemplo_c_texto],
-];
+/** Los ejemplos salen del comunicado vigente: uno repite su magnitud y otro usa una distinta. */
+function ejemplosDe(magnitud: string): [string, string][] {
+  const otra = MAGNITUDES.find((m) => m !== magnitud) ?? "";
+  const conDato: [string, string][] = magnitud
+    ? [
+        [T.verificar.ejemplo_a, llenar(T.verificar.ejemplo_a_texto, { magnitud })],
+        [T.verificar.ejemplo_b, llenar(T.verificar.ejemplo_b_texto, { magnitud: otra })],
+      ]
+    : [];
+  return [...conDato, [T.verificar.ejemplo_c, T.verificar.ejemplo_c_texto]];
+}
+
 export default function Verificar() {
   const { lugar, elegir, lugares, mapa, macro } = useLugar();
   // la comparación con el ENFEN es la misma en todo el país; la zona solo cambia los consejos y los avisos
@@ -195,7 +203,7 @@ export default function Verificar() {
           </button>
           <div className="ejemplos-mensaje" role="group" aria-label={T.verificar.probar}>
             <span aria-hidden="true">{T.verificar.probar}</span>
-            {EJEMPLOS.map(([nombre, ejemplo]) => (
+            {ejemplosDe(c?.magnitud?.toLowerCase() ?? "").map(([nombre, ejemplo]) => (
               <button
                 key={nombre}
                 type="button"

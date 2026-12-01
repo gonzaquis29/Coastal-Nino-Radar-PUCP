@@ -134,7 +134,10 @@ export function ComoFunciona() {
               {columnas.map(([rotulo, k]) => (
                 <div key={k}>
                   <dt>{rotulo}</dt>
-                  <dd className={k === "captura" || k === "queda" ? "codigo" : undefined}>{f[k]}</dd>
+                  <dd className={k === "captura" || k === "queda" ? "codigo" : undefined}>
+                    {/* la frecuencia la dice la configuración de la app */}
+                    {f[k].includes("{minutos}") ? (al ? llenar(f[k], { minutos: al.minutos }) : "…") : f[k]}
+                  </dd>
                 </div>
               ))}
             </dl>

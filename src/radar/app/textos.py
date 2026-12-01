@@ -100,14 +100,13 @@ JERGA = ("capa", "distancia", "coseno", "umbral", "auc", "nli", "embedding", "or
 # U6: nunca en un resultado sin datos
 PROMESAS = ("correcto", "verdadero", "falso", "verdad")
 
-# Cifras de la prueba externa de 2025 (docs/app/definicion.md, 13.7): 21 de 333 en corto y 15 de 90 en cuerpo
+# la medida con cifras está en docs/app/definicion.md, 13.7: aquí no se repite un número que la app no calcula
 LIMITACION_ALTA = (
-    "Un texto de otro tema puede salir con «Alta». Pasa más si es largo o usa palabras de emergencias o del clima: en"
-    " una prueba con textos así, fueron 6 de cada 100 cortos y 17 de cada 100 largos."
+    "Un texto de otro tema puede salir con «Alta». Pasa más si es largo o si usa palabras de emergencias o del clima."
 )
 LIMITACIONES = (
     "La app mide cercanía con lo oficial; no dice si un texto es verdadero o falso.",
-    "Solo se comparan las frases con datos (magnitud, estado o fechas); el 74 % de las notas no los trae.",
+    "Solo se comparan las frases con datos (magnitud, estado o fechas); muchas notas no los traen.",
     "Una lectura automática puede equivocarse: por eso cada resultado muestra la frase y el dato comparados.",
     "Las macro-regiones son una agrupación supuesta; Google Trends da interés relativo y Tumbes tiene pocos datos.",
     "No hubo pruebas con usuarios: la única evidencia de uso es el registro anónimo de esta app.",
@@ -214,9 +213,9 @@ INTERFAZ = {
         "ver_en_mapa": "Ver {lugar} en el mapa",
         "ejemplos": "O prueba con un ejemplo:",
         "ejemplo_a": "Mismo dato",
-        "ejemplo_a_texto": "El ENFEN prevé que El Niño costero tenga una magnitud extraordinaria en la costa norte.",
+        "ejemplo_a_texto": "El ENFEN prevé que El Niño costero tenga una magnitud {magnitud} en la costa norte.",
         "ejemplo_b": "Dato distinto",
-        "ejemplo_b_texto": "El Niño costero será débil este verano en la costa norte.",
+        "ejemplo_b_texto": "El Niño costero será {magnitud} este verano en la costa norte.",
         "ejemplo_c": "Sin datos",
         "ejemplo_c_texto": "Dicen que el mar está caliente y habrá lluvias fuertes en Piura.",
         "espera": "Aquí verás cómo se compara tu mensaje. Puede salir así:",
@@ -588,7 +587,7 @@ INTERFAZ = {
                 "queda": "data/processed/monitoreo/",
                 "proceso": "Nivel de cada distrito con los polígonos oficiales",
                 "pantalla": "Mi zona",
-                "cada": "Cada 30 minutos",
+                "cada": "Cada {minutos} minutos con la app abierta",
                 "dato": "Ahora: {avisos} avisos, bajados el {fecha} a las {hora}",
             },
             {

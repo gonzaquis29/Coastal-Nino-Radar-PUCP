@@ -436,7 +436,7 @@ def actualizacion(hoy):
     c = max(oficiales, key=lambda c: c["fecha_emision"], default=None)
     enfen_ = c and {"numero": int(c["numero"]), "fecha": c["fecha_emision"], "proximo": c["proximo_anunciado"],
                     "atrasado": bool(c["proximo_anunciado"]) and c["proximo_anunciado"] < hoy}  # fmt: skip
-    return {"actualizado": guardado.get("actualizado", ""), "enfen": enfen_,
+    return {"actualizado": guardado.get("actualizado", ""), "enfen": enfen_, "minutos": config.MINUTOS_ACTUALIZAR,
             "fallos": sorted(k for k, f in fuentes.items() if f.get("error"))}  # fmt: skip
 
 

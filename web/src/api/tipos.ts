@@ -293,6 +293,7 @@ export interface Resumen {
 
 export interface Actualizacion {
   actualizado: string;
+  minutos: number;
   enfen: { numero: number; fecha: string; proximo: string; atrasado: boolean } | null;
   fallos: string[];
 }
