@@ -23,6 +23,8 @@ function useResumen() {
 export function Cifras() {
   const r = useResumen();
   const cifras = r?.cifras ?? [];
+  const halladas = cifras.filter((c) => c.valor !== null);
+  const sinDatos = cifras.filter((c) => c.valor === null);
   const barra = r?.reparto
     ? ([["verde", P.r_verde], ["amarillo", P.r_amarillo], ["rojo", P.r_rojo]] as const).map(
         ([c, nombre]) => [c, nombre, r.reparto![c]] as const,
@@ -34,7 +36,7 @@ export function Cifras() {
       <p className="registrado__nota">
         {cifras.length ? llenar(P.cifras_generadas, { fecha: fechaCorta(r!.generado.slice(0, 10)) }) : P.sin_resumen}
       </p>
-      {cifras.length > 0 && (
+      {halladas.length > 0 && (
         <div className="tabla-pruebas" role="region" aria-labelledby="titulo-cifras" tabIndex={0}>
           <table>
             <thead>
@@ -45,17 +47,11 @@ export function Cifras() {
               </tr>
             </thead>
             <tbody>
-              {cifras.map((c) => (
+              {halladas.map((c) => (
                 <tr key={c.id}>
                   <th scope="row">{c.nombre}</th>
                   <td>
-                    {c.valor === null ? (
-                      <span className="falta">{llenar(P.sin_dato, { comando: c.comando })}</span>
-                    ) : (
-                      <>
-                        <b className="cifra">{c.valor}</b> {c.detalle}
-                      </>
-                    )}
+                    <b className="cifra">{c.valor}</b> {c.detalle}
                   </td>
                   <td className="codigo">{c.archivo}</td>
                 </tr>
@@ -63,6 +59,29 @@ export function Cifras() {
             </tbody>
           </table>
         </div>
+      )}
+      {sinDatos.length > 0 && (
+        <details className="plegado" open={!halladas.length}>
+          <summary>{llenar(P.cifras_sin_datos, { n: sinDatos.length })}</summary>
+          <div className="tabla-pruebas" role="region" aria-label={P.col_comando} tabIndex={0}>
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">{P.col_cifra}</th>
+                  <th scope="col">{P.col_comando}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {sinDatos.map((c) => (
+                  <tr key={c.id}>
+                    <th scope="row">{c.nombre}</th>
+                    <td className="codigo">{c.comando}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </details>
       )}
       {barra.length > 0 && (
         <>

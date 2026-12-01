@@ -568,6 +568,8 @@ INTERFAZ = {
         "col_cifra": "Cifra",
         "col_valor": "Valor",
         "col_sale": "Sale de",
+        "col_comando": "Se genera con",
+        "cifras_sin_datos": "Cifras sin datos en este equipo ({n})",
         "r_barra": "De las notas con datos comparables",
         "r_verde": "Coinciden",
         "r_amarillo": "Para revisar",

@@ -794,7 +794,6 @@ body {
   margin-right: 6px;
 }
 
-.falta,
 .fuentes__dato.falta {
   color: var(--tinta-3);
   font-weight: 400;
