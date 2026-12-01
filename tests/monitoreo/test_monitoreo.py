@@ -148,6 +148,12 @@ def test_avisos_de_hoy_por_macroregion(carpeta, monkeypatch):
     assert (a["numero"], a["nivel"], a["vigente"]) == (9, "rojo", True)
     assert servicio.avisos_de_hoy(hoy, "lima") == []
     assert servicio.avisos_de_hoy("2026-01-01", "costa_norte") is None
+    # mañana: los avisos ya publicados para ese día también cuentan, aunque todavía no empiecen
+    manana = (ahora.date() + dt.timedelta(days=1)).isoformat()
+    datos["zonas"]["9"][manana] = {"inicio": f"{manana}T00:00:00", "fin": f"{manana}T23:59:59", "distritos": "30"}
+    (carpeta / "monitoreo.json").write_text(json.dumps(datos), encoding="utf-8")
+    (b,) = servicio.avisos_de_hoy(manana, "costa_norte")
+    assert (b["nivel"], b["vigente"]) == ("naranja", False)
     datos["fuentes"]["zonas"]["ok"] = "2026-01-01"
     (carpeta / "monitoreo.json").write_text(json.dumps(datos), encoding="utf-8")
     assert servicio.avisos_de_hoy(hoy, "costa_norte") is None  # el mapa no está al día

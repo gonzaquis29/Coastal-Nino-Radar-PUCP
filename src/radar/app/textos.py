@@ -33,7 +33,10 @@ MAGNITUDES = ("Débil", "Moderada", "Fuerte", "Extraordinaria")
 # y la cercanía queda como una línea chica, para que nadie la lea como «coincide».
 CERCANIA = {"cercano": "Alta", "intermedio": "Media", "lejano": "Baja"}
 SIN_DATO_TITULO = "No trae un dato que podamos comparar"
-SIN_DATOS = "No dice qué tan fuerte será El Niño, ni su estado, ni sus fechas. Por eso no podemos decir si coincide."
+SIN_DATOS = (
+    "No reconocimos un dato que podamos comparar: qué tan fuerte será, su estado o sus fechas. "
+    "Por eso no decimos si coincide."
+)
 CERCANIA_FRASE = {
     "cercano": "Habla del mismo tema que el comunicado del ENFEN. Eso no lo hace cierto.",
     "intermedio": "Habla en parte del mismo tema que el comunicado del ENFEN. Eso no lo hace cierto.",
@@ -58,18 +61,20 @@ PREGUNTAR = {
     "estado": "Al {fecha}, el ENFEN dice: {estado}. Lo dijo en su comunicado N.° {numero}, del {emision}.",
     "estado_sin": "No hay un comunicado del ENFEN para el {fecha}.",
     "magnitud": "El ENFEN cree que su fuerza puede llegar a {magnitud}.",
-    "avisos": "El Senamhi tiene estos avisos para tu zona ({region}): {avisos}.",
-    "aviso": "el N.° {numero}, de {titulo}, con nivel {nivel}",
-    "sin_avisos": "No hay avisos del Senamhi para tu zona ({region}) ese día.",
+    "avisos": "\nAvisos del Senamhi para tu zona ({region}):\n{avisos}",
+    "aviso": "• N.° {numero}, de {titulo}, con nivel {nivel}",
+    "sin_avisos": "\nNo tenemos avisos del Senamhi para tu zona ({region}) ese día.",
     "buscar": "Esto dicen los textos oficiales al {fecha}:",
     "buscar_sin": "No hay textos oficiales para el {fecha}.",
     "recomendar": "Para {interes} en tu zona ({region}), esto dice el ENFEN al {fecha}:",
     "medir_verde": "Los datos de ese texto coinciden con el comunicado del ENFEN.",
     "medir_amarillo": "Ese texto usa un dato anterior o que el ENFEN no dice. Mira el texto oficial.",
     "medir_rojo": "Ese texto tiene un dato distinto al del comunicado del ENFEN. Mira el texto oficial.",
-    "medir_cercania": "Ese texto no trae datos para comparar. Su cercanía con lo que dice el ENFEN es {banda}.",
-    "medir_corto": "Ese texto es muy corto para compararlo.",
-    "mas_cercano": "El texto oficial más cercano:",
+    "medir_cercania": (
+        "No hallamos un dato para comparar en lo que escribiste. Su cercanía de tema con el ENFEN es {banda}."
+    ),
+    "medir_corto": "Es muy corto para compararlo. Pega el mensaje completo en «Revisar un mensaje».",
+    "mas_cercano": "Esto es lo oficial más parecido:",
 }
 
 # Panorama F (YouTube): tipos de canal y la respuesta de W2 en palabras (docs/analitica/web.md, sección 6)
@@ -206,6 +211,8 @@ INTERFAZ = {
         "puede_sin": "Sin datos que comparar",
         "puede_sin_texto": "Te mostramos la parte oficial más parecida.",
         "oficial_hoy": "Lo oficial hoy",
+        "oficial_fecha": "Lo oficial ese día",
+        "al_dia": "Al {fecha}",
         "oficial_sin_zona": "Elige tu zona para ver lo que dice hoy el ENFEN.",
         "mensaje_ayuda": "Pégalo y lo comparamos con lo último que dijo el ENFEN.",
         "tu_mensaje": "Tu mensaje",
@@ -386,7 +393,14 @@ INTERFAZ = {
         "oleaje": "oleaje",
         "otro": "otros peligros",
         "hasta": "Hasta el {fecha}",
-        "otro_dia": "Prueba con otro día u otro lugar",
+        "otro_dia": "El Senamhi no tiene avisos para este lugar ese día.",
+        "intro": "Mira qué avisos del Senamhi tocan tu lugar. Cámbialo con las listas, el buscador o el mapa.",
+        "valen_zona": "Son cifras para toda la {zona}, no solo para {sitio}.",
+        "elige_cifras": "Elige una región para ver temperaturas y lluvias previstas.",
+        "sin_cifras": "Los avisos de este lugar no traen cifras para ese día.",
+        "estado_nino": "Estado: {estado}",
+        "max_rango": "Máx. {a} °C",
+        "min_rango": "Mín. {a} °C",
         "como_nivel": "Cómo se decide el nivel",
         "valores": "Valores previstos",
         "zona_cifras": "Zona de las cifras",
@@ -397,7 +411,7 @@ INTERFAZ = {
         "sin_cifra": "Sin cifra",
         "proximos": "Próximos días",
         "rango": "{bajo} a {alto} °C",
-        "sin_temperaturas": "Sin temperaturas",
+        "sin_temperaturas": "Sin cifras",
         "sin_avisos": "Sin avisos",
         "avisos": "Avisos del Senamhi",
         "leer_aviso": "Leer el aviso {numero}",
@@ -471,7 +485,7 @@ INTERFAZ = {
             "¿Te llegó un mensaje o un titular sobre El Niño? Pégalo aquí y lo comparamos con el último "
             "comunicado del ENFEN para tu zona."
         ),
-        "verificar_limite": "No juzgamos tu mensaje. Te mostramos qué tan cerca está de lo oficial.",
+        "verificar_limite": "No juzgamos tu mensaje. Comparamos sus datos (fuerza, estado y fechas) con lo oficial.",
         "preguntar_titulo": "Preguntar",
         "preguntar_para": (
             "Haz una pregunta sobre El Niño costero y te respondemos con lo que dicen los comunicados del ENFEN."
@@ -498,6 +512,14 @@ INTERFAZ = {
         "pensando": "Buscando en los comunicados…",
         "ejemplos": "Puedes empezar por una de estas:",
         "recientes": "Tus preguntas",
+        "grupo_hoy": "Qué pasa hoy",
+        "grupo_pronostico": "Qué se espera",
+        "grupo_hacer": "Qué hacer",
+        "ejemplo_4": "¿Qué pronostican las lluvias para el verano?",
+        "ejemplo_5": "¿Qué avisos hay hoy en Piura?",
+        "ejemplo_6": "¿Qué recomienda el ENFEN?",
+        "ver_mi_zona": "Para el aviso de tu distrito, mira Mi zona",
+        "ir_revisar": "Para comparar un mensaje, usa Revisar un mensaje",
         "ejemplo_1": "¿Hay alerta en Lima?",
         "ejemplo_2": "¿Qué dice el ENFEN sobre la pesca?",
         "ejemplo_3": "¿Qué magnitud se espera en la costa norte?",
@@ -517,12 +539,34 @@ INTERFAZ = {
         "hallazgos": "Lo principal",
         "partes": "Partes del estudio",
         "parte_resultados": "Resultados",
-        "vacio_titulo": "El estudio no tiene datos en este equipo",
+        "vacio_titulo": "Faltan los gráficos interactivos",
         "vacio_texto": (
-            "Los gráficos salen de las notas y los videos que juntó el equipo. Esos archivos no están en esta "
-            "computadora y por eso no mostramos cifras."
+            "Salen de las notas y los videos que juntó el equipo. Esos archivos no están en esta computadora."
         ),
         "vacio_veras": "Con los datos, aquí se responde:",
+        "registrado_titulo": "Lo que encontró el estudio",
+        "registrado_nota": (
+            "Cifras anotadas en la documentación del proyecto (corte del 22 de noviembre). No se calculan en este "
+            "equipo."
+        ),
+        "r_notas": "2.785",
+        "r_notas_texto": "notas sobre El Niño de cuatro medios, de enero a noviembre",
+        "r_sin": "74 %",
+        "r_sin_texto": "no traen un dato que se pueda comparar con el ENFEN",
+        "r_eventos": "14 de 20",
+        "r_eventos_texto": "comunicados tuvieron después más notas (mediana +51 %). Es descriptivo",
+        "r_barra": "De las notas con datos comparables",
+        "r_verde": "Coinciden",
+        "r_verde_n": "539",
+        "r_amarillo": "Para revisar",
+        "r_amarillo_n": "140",
+        "r_rojo": "No coinciden",
+        "r_rojo_n": "43",
+        "r_barra_nota": "Las rojas pueden incluir errores de lectura: en una muestra revisada, las dos rojas lo eran.",
+        "r_youtube": (
+            "En YouTube, dentro de un mismo canal, los videos más alejados de lo oficial tienen algo más de "
+            "interacción. Es una asociación, no una causa."
+        ),
         "filtros": "Filtros",
         "desde": "Desde",
         "hasta": "Hasta",
@@ -592,6 +636,30 @@ INTERFAZ = {
         "intro": "Cada parte se validó con un criterio fijado antes de ver los resultados, sin etiquetar datos a mano.",
         "validacion": "Cómo lo validamos",
         "sin_validacion": "Los resultados de las pruebas no están en este equipo.",
+        "como_titulo": "Cómo funciona",
+        "paso_1": "1. Descargamos",
+        "paso_1_texto": "Comunicados del ENFEN, avisos del Senamhi, notas de cuatro medios y YouTube por su API.",
+        "paso_2": "2. Preparamos",
+        "paso_2_texto": "Limpiamos el texto, asignamos la región y sacamos los datos. Las notas no se guardan.",
+        "paso_3": "3. Comparamos",
+        "paso_3_texto": "Cada dato contra la historia de comunicados. Si no hay datos, medimos la cercanía de tema.",
+        "paso_4": "4. Mostramos",
+        "paso_4_texto": "La app lee resultados ya calculados y enseña la cita oficial. No usa un modelo de lenguaje.",
+        "registrado_titulo": "Pruebas anotadas en la documentación",
+        "registrado_nota": "Cada criterio se fijó antes de correr la prueba. Se muestran también los que no pasaron.",
+        "col_parte": "Parte",
+        "col_resultado": "Resultado",
+        "col_pide": "Se pedía",
+        "pruebas": [
+            ["Agente: elige la herramienta correcta", "0,944", "0,90 o más", "si"],
+            ["Agente: citas que existen en la fuente", "375 de 375", "Todas", "si"],
+            ["TF-IDF para separar otros temas (AUC)", "0,80", "0,90 o más", "no"],
+            ["Embeddings en la misma prueba (AUC)", "0,91", "0,90 o más", "si"],
+            ["Tono de las notas, acuerdo entre métodos (kappa)", "0,12", "0,40 o más", "no"],
+            ["Recomendador frente a mostrar lo más reciente", "+0,017", "+0,05 o más", "no"],
+            ["Redes de YouTube: modularidad frente al azar", "0,241", "Más de 0,230", "si"],
+            ["Redes de YouTube: grupos estables", "No lo son", "Estables", "no"],
+        ],
         "pasa": "Pasa",
         "no_pasa": "No pasa",
         "pasan": "{pasan} de {total} criterios",

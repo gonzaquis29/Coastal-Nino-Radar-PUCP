@@ -359,7 +359,7 @@ class Servicio:
             partes = [t["estado"].format(fecha=fecha, estado=c["estado"], numero=c["numero"], emision=c["fecha_texto"])]
             if c["magnitud"]:
                 partes.append(t["magnitud"].format(magnitud=c["magnitud"]))
-            avisos = "; ".join(t["aviso"].format(numero=a["numero"], titulo=a["titulo"].lower(), nivel=a["nivel"])
+            avisos = "\n".join(t["aviso"].format(numero=a["numero"], titulo=a["titulo"].lower(), nivel=a["nivel"])
                                for a in e["avisos"])  # fmt: skip
             partes.append(t["avisos"].format(region=region, avisos=avisos) if avisos
                           else t["sin_avisos"].format(region=region))  # fmt: skip

@@ -15,7 +15,17 @@ const NORTE = ["TUMBES", "PIURA", "LAMBAYEQUE", "LA LIBERTAD", "CAJAMARCA", "AMA
 const SUR = ["AREQUIPA", "MOQUEGUA", "TACNA", "PUNO", "CUSCO", "APURIMAC", "MADRE DE DIOS"];
 const SELVA = ["LORETO", "UCAYALI", "MADRE DE DIOS", "SAN MARTIN", "AMAZONAS"];
 const SIERRA = ["PUNO", "CUSCO", "APURIMAC", "AYACUCHO", "HUANCAVELICA", "JUNIN", "PASCO", "HUANUCO", "CAJAMARCA"];
-const SOLO_SELVA = ["LORETO", "UCAYALI"];
+// las regiones naturales que tiene cada departamento: nadie debe ver cifras de «selva» en Lima o de «costa» en Cusco
+const CON_COSTA = ["TUMBES", "PIURA", "LAMBAYEQUE", "LA LIBERTAD", "ANCASH", "LIMA", "CALLAO", "ICA", "AREQUIPA", "MOQUEGUA", "TACNA"];
+const SIN_SIERRA = ["TUMBES", "CALLAO", "SAN MARTIN", "LORETO", "UCAYALI", "MADRE DE DIOS"];
+const CON_SELVA = ["AMAZONAS", "SAN MARTIN", "LORETO", "UCAYALI", "MADRE DE DIOS", "CAJAMARCA", "LA LIBERTAD", "HUANUCO", "PASCO", "JUNIN", "AYACUCHO", "CUSCO", "PUNO", "HUANCAVELICA"];
+
+/** La zona del aviso («Sierra sur», «Costa de Ica») existe dentro del departamento. */
+function tieneRegion(dep: string, zona: string): boolean {
+  if (zona.startsWith("Costa")) return CON_COSTA.includes(dep);
+  if (zona.startsWith("Sierra")) return !SIN_SIERRA.includes(dep);
+  return CON_SELVA.includes(dep);
+}
 export const DIAS_VISTOS = 3;
 
 const mayus = (s: string) => s.replace(/^./, (c) => c.toUpperCase());
@@ -77,7 +87,7 @@ export function porZona(delDia: ConZona, dia: string, dep: string): Record<strin
   for (const { a } of delDia) {
     for (const [z, a1, a2, u] of cifras(a.texto, dia)) {
       if (r && !z.includes(r) && !z.includes(titulo(dep))) continue;
-      if (SOLO_SELVA.includes(dep) && !z.startsWith("Selva")) continue; // sin costa ni sierra
+      if (dep && !tieneRegion(dep, z)) continue;
       (salida[z] ??= {})[medidaDe(a, u)] = [a1, a2];
     }
   }
@@ -95,7 +105,13 @@ export function zonaElegida(zonas: Record<string, unknown>, dep: string, elegida
 /** La dirección #dep/prov/dist/dia. */
 export function deRuta(hash: string): (Eleccion & { dia: number }) | null {
   if (!hash || hash === "#") return null;
-  const [dep = "", prov = "", dist = "", dia = "0"] = hash.slice(1).split("/").map((x) => decodeURIComponent(x));
+  let partes: string[];
+  try {
+    partes = hash.slice(1).split("/").map((x) => decodeURIComponent(x));
+  } catch {
+    return null; // una dirección mal escrita no debe tumbar la pantalla
+  }
+  const [dep = "", prov = "", dist = "", dia = "0"] = partes;
   return { dep, prov, dist, dia: Math.min(DIAS_VISTOS - 1, Math.max(0, Number(dia) || 0)) };
 }
 

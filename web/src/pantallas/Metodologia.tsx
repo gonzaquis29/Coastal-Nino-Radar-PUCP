@@ -5,6 +5,7 @@ import { useConsulta } from "../ganchos";
 import { llenar, numero, T } from "../textos";
 import { Proposito } from "../componentes/Proposito";
 import { PartesEstudio } from "../componentes/PartesEstudio";
+import { ComoFunciona, PruebasRegistradas } from "../componentes/Estudio";
 import "../estilos/panorama.css";
 
 const PANTALLAS: Record<string, string> = {
@@ -28,13 +29,14 @@ export default function Metodologia() {
     <div className="metodologia envoltura-ancha">
       <Proposito seccion="metodo" />
       <PartesEstudio actual="metodologia" />
+      <ComoFunciona />
+      {d && d.tarjetas.length === 0 && <PruebasRegistradas />}
       {m.error && <AvisoError tipo={m.error} reintentar={() => ejecutar()} />}
       {!d && !m.error && <p className="cargando">{T.comun.cargando}</p>}
       {d && (
         <div className="metodologia__cuerpo">
-          <section aria-labelledby="titulo-validacion">
+          <section aria-labelledby="titulo-validacion" hidden={d.tarjetas.length === 0}>
             <h2 id="titulo-validacion">{T.metodologia.validacion}</h2>
-            {d.tarjetas.length === 0 && <p className="mensaje">{T.metodologia.sin_validacion}</p>}
             <ul className="validacion">
               {d.tarjetas.map((t) => (
                 <li key={t.titulo} className={t.pasa ? "pasa" : "no-pasa"}>

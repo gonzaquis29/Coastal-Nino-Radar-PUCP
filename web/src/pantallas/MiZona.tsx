@@ -83,8 +83,11 @@ export default function MiZona() {
   return <Tablero {...cargado} />;
 }
 
+const existe = (lugares: Lugar[], e: Eleccion) =>
+  !e.dep || lugares.some((l) => l[0] === e.dep && (!e.prov || l[1] === e.prov) && (!e.dist || l[2] === e.dist));
+
 function inicial(lugares: Lugar[]): Eleccion & { dia: number } {
-  const valida = (e: Eleccion) => !e.dep || lugares.some((l) => l[0] === e.dep && (!e.prov || l[1] === e.prov) && (!e.dist || l[2] === e.dist));
+  const valida = (e: Eleccion) => existe(lugares, e);
   const deLaRuta = deRuta(window.location.hash);
   if (deLaRuta && valida(deLaRuta)) return deLaRuta;
   try {
@@ -164,11 +167,16 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
   useEffect(() => {
     const alVolver = () => {
       if (window.location.pathname.replace(/\/+$/, "") !== "/mapa") return;
-      ir(deRuta(window.location.hash) ?? { ...INICIAL, dia: 0 }, true);
+      const r = deRuta(window.location.hash);
+      ir(r && existe(lugares, r) ? r : { ...INICIAL, dia: 0 }, true);
     };
     window.addEventListener("popstate", alVolver);
-    return () => window.removeEventListener("popstate", alVolver);
-  }, [ir]);
+    window.addEventListener("hashchange", alVolver);
+    return () => {
+      window.removeEventListener("popstate", alVolver);
+      window.removeEventListener("hashchange", alVolver);
+    };
+  }, [ir, lugares]);
   useEffect(() => {
     if (!window.location.hash) window.history.replaceState(null, "", aRuta(e, e.dia));
     // solo al entrar
@@ -195,7 +203,8 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
   const max = lista[0]?.n ?? 0;
   const top = lista.filter((x) => x.n === max);
   const causas = [...new Set(top.map((x) => peligro(x.a.peligro)))].join(` ${Z.y} `);
-  const zonas = porZona(porDia[e.dia], DIAS[e.dia], e.dep);
+  const queTocan = (i: number) => porDia[i].filter(({ z }) => ids.some((k) => Number(z.distritos[k] ?? 0) > 0));
+  const zonas = e.dep ? porZona(queTocan(e.dia), DIAS[e.dia], e.dep) : {};
   const zona = zonaElegida(zonas, e.dep, zonaCifras);
   const datos = max ? (zonas[zona] ?? {}) : {};
   const principal = (["maxima", "lluvia", "minima", "viento"] as Medida[]).find((k) => datos[k]);
@@ -208,8 +217,14 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
       .slice(0, 3)
     : [];
   const tres = DIAS.map((x, i) => {
-    const z = porZona(porDia[i], x, e.dep)[zona] ?? {};
-    return { n: nivel(porDia[i], ids), bajo: z.minima?.[0] ?? z.maxima?.[0], alto: z.maxima?.[1] ?? z.minima?.[1] };
+    const z = e.dep ? (porZona(queTocan(i), x, e.dep)[zona] ?? {}) : {};
+    // «a a b» solo si el aviso trae mínima y máxima; con una sola se dice cuál es
+    const texto = z.minima && z.maxima
+      ? llenar(Z.rango, { bajo: z.minima[0], alto: z.maxima[1] ?? z.maxima[0] })
+      : z.maxima ? llenar(Z.max_rango, { a: valor(z.maxima, "") })
+      : z.minima ? llenar(Z.min_rango, { a: valor(z.minima, "") })
+      : z.lluvia ? valor(z.lluvia, UNIDAD.lluvia) : "";
+    return { n: nivel(porDia[i], ids), texto };
   });
   const sitio = e.dist ? titulo(e.dist) : e.prov ? titulo(e.prov) : e.dep ? titulo(e.dep) : Z.peru;
   const tipoLugar = e.dist
@@ -291,6 +306,7 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
           <h1>{sitio}</h1>
           <p>{tipoLugar}</p>
           <p className="cuando">{`${nombreDia(e.dia)}, ${larga(DIAS[e.dia])}`}</p>
+          <p className="intro">{Z.intro}</p>
           <div className="alerta">
             <Marca n={max} />
             <div>
@@ -301,6 +317,8 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
           <button type="button" className="enlace" onClick={() => guia.current?.showModal()}>{Z.como_nivel}</button>
         </div>
 
+        {max > 0 && !e.dep && <div className="parte"><p className="nota">{Z.elige_cifras}</p></div>}
+        {max > 0 && e.dep && !zona && <div className="parte"><p className="nota">{Z.sin_cifras}</p></div>}
         {max > 0 && zona && (
           <div className="parte">
             <div className="titulo">
@@ -324,6 +342,7 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
                 })}
               </tbody>
             </table>
+            <p className="menor">{llenar(Z.valen_zona, { zona: zona.charAt(0).toLowerCase() + zona.slice(1), sitio })}</p>
           </div>
         )}
 
@@ -332,9 +351,7 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
           {tres.map((x, i) => (
             <button key={i} type="button" className="dia" aria-pressed={e.dia === i} onClick={() => ir({ dia: i })}>
               <b>{nombreDia(i)}<span>{corta(DIAS[i])}</span></b>
-              <span className={x.n && x.bajo != null && x.alto != null ? "rango" : "rango vacio"}>
-                {x.n && x.bajo != null && x.alto != null ? llenar(Z.rango, { bajo: x.bajo, alto: x.alto }) : x.n ? Z.sin_temperaturas : Z.sin_avisos}
-              </span>
+              <span className="rango">{x.n ? x.texto || (e.dep ? Z.sin_temperaturas : "") : Z.sin_avisos}</span>
               <Marca n={x.n} leer={`: ${aviso(x.n)}`} />
             </button>
           ))}
@@ -457,7 +474,7 @@ function Tablero({ d, base, lugares, provincias }: Cargado) {
           <h2>{Z.nino}</h2>
           {c ? (
             <>
-              <p className="estado-n">{estadoNino}</p>
+              <p className="estado-n">{llenar(Z.estado_nino, { estado: estadoNino })}</p>
               {c.magnitud && <p>{Z.magnitud} <b>{c.magnitud.toLowerCase()}</b></p>}
               <small>
                 <Fuera url={c.url}>{llenar(Z.comunicado, { numero: c.numero, fecha: larga(c.fecha) })}</Fuera> {Z.no_es_nino}

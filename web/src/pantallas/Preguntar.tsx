@@ -3,12 +3,19 @@ import { api } from "../api/cliente";
 import type { Interes, Macroregion, Respuesta } from "../api/tipos";
 import { AvisoError } from "../componentes/Aviso";
 import { Cita } from "../componentes/Cita";
+import { Enlace } from "../App";
 import { useConsulta, useZona } from "../ganchos";
 import { registrar } from "../registro/registro";
 import { hoy, T } from "../textos";
 import { Proposito } from "../componentes/Proposito";
 
-const EJEMPLOS = [T.preguntar.ejemplo_1, T.preguntar.ejemplo_2, T.preguntar.ejemplo_3];
+// ejemplos agrupados por lo que la pantalla sabe responder
+const GRUPOS: [string, string[]][] = [
+  [T.preguntar.grupo_hoy, [T.preguntar.ejemplo_1, T.preguntar.ejemplo_5, T.preguntar.ejemplo_3]],
+  [T.preguntar.grupo_pronostico, [T.preguntar.ejemplo_2, T.preguntar.ejemplo_4]],
+  [T.preguntar.grupo_hacer, [T.preguntar.ejemplo_6]],
+];
+const DEL_TIEMPO = /llov|lluvia|temperatura|calor|fr[ií]o|aviso|huaico|viento|clima/i;
 const ZONAS = Object.entries(T.macroregiones) as [Macroregion, string][];
 const INTERESES = Object.entries(T.intereses) as [Interes, string][];
 const LARGO_PREGUNTA = 500;
@@ -51,7 +58,7 @@ export default function Preguntar() {
         ajustes?.interes,
       );
       if (!r) return;
-      registrar({ evento: "preguntar", herramienta: r.herramienta, fuera_alcance: r.herramienta === "fuera" });
+      registrar({ evento: "preguntar", herramienta: r.herramienta, fuera_alcance: r.herramienta === "fuera_de_alcance" });
       setHistoria((h) => (memoria = [...h, { pregunta: texto, respuesta: r }]));
       setConsulta("");
     },
@@ -110,11 +117,18 @@ export default function Preguntar() {
         <p id={idEjemplos} className="campo__etiqueta">
           {T.preguntar.ejemplos}
         </p>
-        <div className="chips" role="group" aria-labelledby={idEjemplos}>
-          {EJEMPLOS.map((e) => (
-            <button key={e} type="button" className="chip" disabled={pedido.cargando} onClick={() => preguntar(e)}>
-              {e}
-            </button>
+        <div className="grupos" role="group" aria-labelledby={idEjemplos}>
+          {GRUPOS.map(([grupo, ejemplos]) => (
+            <div key={grupo} className="grupos__fila">
+              <span>{grupo}</span>
+              <div className="chips">
+                {ejemplos.map((e) => (
+                  <button key={e} type="button" className="chip" disabled={pedido.cargando} onClick={() => preguntar(e)}>
+                    {e}
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -146,7 +160,7 @@ export default function Preguntar() {
                 aria-live="polite"
               >
                 <span className="solo-lectores">{T.preguntar.respuesta}: </span>
-                <p className="burbuja__texto">{h.respuesta.texto}</p>
+                <p className="burbuja__texto">{h.respuesta.texto.replaceAll("N.° ", "N.⁠° ")}</p>
                 {h.respuesta.citas.length > 0 && (
                   <div className="burbuja__citas">
                     <h3 className="burbuja__subtitulo">{T.preguntar.citas}</h3>
@@ -154,6 +168,12 @@ export default function Preguntar() {
                       <Cita key={c.parrafo} texto={c.cita} comunicado={c.comunicado} fuente={c.fuente} url={c.url} />
                     ))}
                   </div>
+                )}
+                {h.respuesta.herramienta !== "fuera_de_alcance" && DEL_TIEMPO.test(h.pregunta) && (
+                  <Enlace href="/mapa" className="burbuja__ir">{T.preguntar.ver_mi_zona}</Enlace>
+                )}
+                {h.respuesta.herramienta === "medir_discrepancia" && (
+                  <Enlace href="/" className="burbuja__ir">{T.preguntar.ir_revisar}</Enlace>
                 )}
                 <Entendido r={h.respuesta} cargando={pedido.cargando} repetir={(ajustes) => preguntar(h.pregunta, ajustes)} />
               </div>

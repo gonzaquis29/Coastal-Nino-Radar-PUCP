@@ -178,6 +178,7 @@ export default function Verificar() {
 
   const r = resultado.datos;
   const fueraDeTema = r?.tipo === "fuera_de_tema";
+  const tituloOficial = (fecha || hoy()) === hoy() ? T.verificar.oficial_hoy : T.verificar.oficial_fecha;
   return (
     <div className="pantalla">
       <Proposito seccion="verificar" />
@@ -349,8 +350,8 @@ export default function Verificar() {
           </div>
         </div>
 
-        <aside className="revisar__oficial" aria-label={T.verificar.oficial_hoy}>
-          <h2 className="paso__titulo">{T.verificar.oficial_hoy}</h2>
+        <aside className="revisar__oficial" aria-label={tituloOficial}>
+          <h2 className="paso__titulo">{tituloOficial}</h2>
           {zona ? (
             <>
               <PanelZona estado={estado.datos} zona={zona} cambiarZona={cambiarZona} magnitudMensaje={magnitudDelMensaje(r)} />

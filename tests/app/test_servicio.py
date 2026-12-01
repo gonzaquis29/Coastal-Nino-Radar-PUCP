@@ -173,7 +173,7 @@ def test_preguntar_estado(monkeypatch, app):
     texto = respuesta(app, "estado_vigente")
     assert "Alerta" in texto and "fuerte" in texto and "N.° 7, de lluvias, con nivel naranja" in texto
     monkeypatch.setattr(app, "estado", lambda *args: {"comunicado": COMUNICADO, "avisos": []})
-    assert "No hay avisos del Senamhi" in respuesta(app, "estado_vigente")
+    assert "No tenemos avisos del Senamhi" in respuesta(app, "estado_vigente")
     monkeypatch.setattr(app, "estado", lambda *args: {"comunicado": None, "avisos": []})
     assert respuesta(app, "estado_vigente") == "No hay un comunicado del ENFEN para el 24 de noviembre de 2026."
 

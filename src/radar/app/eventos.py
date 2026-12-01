@@ -44,7 +44,9 @@ class Evento(BaseModel):
     interes: Literal[tuple(tx.INTERESES)] | None = None
     tipo: Literal["oficial", "nota"] | None = None
     posicion: int | None = Field(default=None, ge=0, le=100)
-    herramienta: Literal["estado_vigente", "buscar_oficial", "medir_discrepancia", "recomendar", "fuera"] | None = None
+    herramienta: (
+        Literal["estado_vigente", "buscar_oficial", "medir_discrepancia", "recomendar", "fuera_de_alcance"] | None
+    ) = None
     fuera_alcance: bool | None = None
     seccion: Literal["hallazgos", "linea", "magnitudes", "reaccion", "temas", "citas", "youtube"] | None = None
     filtro: Literal["fechas", "macroregion"] | None = None

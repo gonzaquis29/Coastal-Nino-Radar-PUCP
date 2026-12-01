@@ -300,7 +300,21 @@
   font-size: 12.5px;
 }
 
+.mz .lugar .intro {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.mz .menor {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--gris);
+}
+
 .mz .nota {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--gris);
 }
 
@@ -754,8 +768,12 @@
     --der: 248px;
   }
 
+  .mz .barra {
+    flex-wrap: wrap;
+  }
+
   .mz .buscar {
-    display: none;
+    flex-basis: 100%;
   }
 
   .mz-estado {
@@ -773,6 +791,15 @@
   .mz-izq {
     overflow: visible;
     border-right: 0;
+  }
+
+  /* en el celular primero se elige el lugar */
+  .mz-centro {
+    order: -1;
+  }
+
+  .mz-mapa {
+    min-height: 320px;
   }
 
   .mz-mapa {

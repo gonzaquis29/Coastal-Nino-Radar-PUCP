@@ -55,6 +55,14 @@ describe("Mi zona", () => {
     expect(zonaElegida(zonas, "PIURA", "Sierra norte")).toBe("Sierra norte");
     expect(porZona(avisosConZona(datos, "2026-11-30"), "2026-11-30", "LIMA")).toEqual({});
   });
+  it("no muestra cifras de regiones que el departamento no tiene", () => {
+    const texto = "El lunes 30 de noviembre, se prevé temperaturas entre 20 °C y 30 °C en la costa centro, de 10 °C y 20 °C en la sierra centro, y de 25 °C y 33 °C en la selva centro y sur.";
+    const delDia = [{ a: { ...aviso(3, "INCREMENTO"), texto }, z: datos.zonas["1"]["2026-11-30"] }];
+    expect(Object.keys(porZona(delDia, "2026-11-30", "LIMA"))).toEqual(["Costa centro", "Sierra centro"]);
+    expect(Object.keys(porZona(delDia, "2026-11-30", "CALLAO"))).toEqual(["Costa centro"]);
+    expect(Object.keys(porZona(delDia, "2026-11-30", "JUNIN"))).toEqual(["Sierra centro", "Selva centro y sur"]);
+    expect(deRuta("#%E0%A4%A///0")).toBeNull();
+  });
   it("guarda el lugar en la dirección", () => {
     const e = { dep: "LA LIBERTAD", prov: "TRUJILLO", dist: "" };
     expect(aRuta(e, 1)).toBe("#LA%20LIBERTAD/TRUJILLO//1");

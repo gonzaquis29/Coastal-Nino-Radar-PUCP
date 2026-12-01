@@ -29,14 +29,15 @@ def ruta_zona(clave):
 
 
 def avisos_de_hoy(fecha, macroregion):
-    """Avisos que hoy tocan algún distrito de la macro-región, con el nivel más alto que alcanzan ahí.
+    """Avisos que tocan algún distrito de la macro-región en la fecha (hoy o un día siguiente), con su nivel más alto.
 
-    None si la fecha no es hoy o si el mapa no se actualizó hoy: quien llama usa entonces su propio corpus."""
+    None si la fecha ya pasó o si el mapa no se actualizó hoy: quien llama usa entonces su propio corpus."""
     ahora = dt.datetime.now(config.LIMA)
     guardado = leer_json(config.ARCHIVO_MONITOREO)
-    if not guardado or fecha != ahora.date().isoformat():
+    hoy = ahora.date().isoformat()
+    if not guardado or fecha < hoy:
         return None
-    al_dia = all(guardado["fuentes"].get(f, {}).get("ok", "")[:10] == fecha for f in ("avisos", "zonas"))
+    al_dia = all(guardado["fuentes"].get(f, {}).get("ok", "")[:10] == hoy for f in ("avisos", "zonas"))
     if not al_dia:
         return None
     departamentos = {d for d, m in vo.macroregiones().items() if m == macroregion}

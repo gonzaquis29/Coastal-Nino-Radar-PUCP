@@ -1,7 +1,7 @@
 import { useId, useState } from "react";
 import { enlaceSeguro } from "../api/cliente";
 import type { Estado, Macroregion } from "../api/tipos";
-import { fechaCorta, llenar, T } from "../textos";
+import { fechaCorta, hoy, llenar, T } from "../textos";
 import { Palabra } from "./Glosario";
 import { Escalera, Regla } from "./Regla";
 
@@ -43,7 +43,7 @@ export function PanelZona({ estado, zona, cambiarZona, magnitudMensaje }: Props)
             {T.macroregiones[zona]}
             <span className="solo-lectores">. {T.verificar.cambiar_zona}</span>
           </button>
-          {estado && <span> · {llenar(T.verificar.hoy, { fecha: fechaCorta(estado.fecha) })}</span>}
+          {estado && <span> · {llenar(estado.fecha === hoy() ? T.verificar.hoy : T.verificar.al_dia, { fecha: fechaCorta(estado.fecha) })}</span>}
         </p>
         <h2 id="titulo-zona" className="zona__estado">
           {c ? c.estado : estado ? T.verificar.sin_comunicado : <span className="esqueleto" aria-hidden="true" />}

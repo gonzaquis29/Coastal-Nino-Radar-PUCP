@@ -568,3 +568,196 @@ body {
   flex-wrap: wrap;
   row-gap: 2px;
 }
+
+/* ---------------------------------------------------------------- Preguntar: ejemplos por grupo */
+
+.grupos {
+  display: grid;
+  gap: 8px;
+}
+
+.grupos__fila {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.grupos__fila > span {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.burbuja__ir {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  font-weight: 600;
+  color: var(--acento-texto);
+}
+
+/* ---------------------------------------------------------------- El estudio: lo anotado en la documentación */
+
+.registrado {
+  max-width: 980px;
+  margin-top: 22px;
+  display: grid;
+  gap: 12px;
+}
+
+.registrado h2 {
+  font-size: 1.2rem;
+}
+
+.registrado h3 {
+  font-size: 1rem;
+}
+
+.registrado__nota {
+  font-size: 0.86rem;
+  color: var(--tinta-3);
+}
+
+.cifras {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 0;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 6px;
+}
+
+.cifras > div {
+  padding: 14px 16px;
+}
+
+.cifras > div + div {
+  border-left: 1px solid var(--borde);
+}
+
+.cifras dt {
+  font-size: 1.9rem;
+  font-weight: 700;
+}
+
+.cifras dd {
+  margin: 0;
+  color: var(--tinta-2);
+  font-size: 0.93rem;
+}
+
+.reparto {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+}
+
+.reparto i {
+  flex-basis: 0;
+  border-radius: 2px;
+}
+
+.reparto--verde {
+  background: var(--coinciden);
+}
+
+.reparto--amarillo {
+  background: #e2c166;
+}
+
+.reparto--rojo {
+  background: #b5505a;
+}
+
+.reparto__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reparto__leyenda i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border-radius: 2px;
+}
+
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pasos li {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 14px;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 6px;
+  font-size: 0.93rem;
+}
+
+.pasos span {
+  color: var(--tinta-2);
+}
+
+.tabla-pruebas {
+  overflow-x: auto;
+}
+
+.tabla-pruebas table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+
+.tabla-pruebas th,
+.tabla-pruebas td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+  font-weight: 400;
+}
+
+.tabla-pruebas thead th {
+  font-weight: 700;
+}
+
+.tabla-pruebas td.ok,
+.tabla-pruebas td.no {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.tabla-pruebas td.no {
+  color: #96343e;
+}
+
+@media (max-width: 767px) {
+  .grupos__fila,
+  .cifras,
+  .pasos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cifras > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--borde);
+  }
+
+  .nav a {
+    font-size: 0.72rem;
+    line-height: 1.15;
+    text-align: center;
+    padding: 0 4px;
+  }
+}

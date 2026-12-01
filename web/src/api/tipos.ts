@@ -120,7 +120,7 @@ export interface ResultadoFueraDeTema extends ResultadoBase {
 export type Resultado = ResultadoDatos | ResultadoCercania | ResultadoInsuficiente | ResultadoFueraDeTema;
 
 export interface Respuesta {
-  herramienta: "estado_vigente" | "buscar_oficial" | "medir_discrepancia" | "recomendar" | "fuera";
+  herramienta: "estado_vigente" | "buscar_oficial" | "medir_discrepancia" | "recomendar" | "fuera_de_alcance";
   texto: string;
   citas: { cita: string; parrafo: string; fuente: string; comunicado: Comunicado | null; url: string | null }[];
   entendido: {

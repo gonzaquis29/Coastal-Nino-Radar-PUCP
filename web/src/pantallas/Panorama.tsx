@@ -12,6 +12,7 @@ import { registrar } from "../registro/registro";
 import { hoy, T } from "../textos";
 import { Enlace } from "../App";
 import { PartesEstudio } from "../componentes/PartesEstudio";
+import { Hallazgos } from "../componentes/Estudio";
 import { Proposito } from "../componentes/Proposito";
 import "../estilos/panorama.css";
 
@@ -83,6 +84,7 @@ export default function Panorama() {
       <div className="pantalla">
         <Proposito seccion="estudio" />
         <PartesEstudio actual="panorama" />
+        <Hallazgos />
         <section className="vacio" aria-labelledby="titulo-vacio">
           <h2 id="titulo-vacio">{T.panorama.vacio_titulo}</h2>
           <p>{T.panorama.vacio_texto}</p>
