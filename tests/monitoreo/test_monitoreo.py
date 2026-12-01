@@ -51,6 +51,15 @@ def test_leer_avisos_y_enlace():
     assert (a["inicio"], a["fin"]) == ("2026-11-24T00:00:00", "2026-11-26T23:59:00")
 
 
+def test_lista_de_avisos_en_variable_y_en_enlaces():
+    filas = [["e", "900", 2026, "LLUVIA EN LA SELVA", 12, "2026-11-30", "2026-12-01", "2026-12-02", 48, 3],
+             ["", "100", 2025, "VIENTO EN LA COSTA", 1, "2025-01-02", "2025-01-03", "2025-01-03", 24, 2]]  # fmt: skip
+    pagina = f"<script>var AVMET_FILAS = {json.dumps(filas)}; var OTRA = 1;</script>"
+    assert fuentes.filas_aviso(pagina) == [("vigente", "2026", "900", "12"), ("detalle", "2025", "100", "1")]
+    antigua = '<a href="./?p=aviso-meteorologico-detalle&amp;a=2026&amp;b=900&amp;c=00">12 (emitido)</a>'
+    assert fuentes.filas_aviso(antigua) == [("detalle", "2026", "900", "12")]
+
+
 def test_nota_indeci():
     pagina = (
         "<html><body><p>24 de noviembre de 2026</p><h1>INDECI recomienda medidas ante lluvias</h1>"

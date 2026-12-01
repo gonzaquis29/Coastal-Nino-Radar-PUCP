@@ -1,6 +1,7 @@
 """Lectura de las fuentes del mapa con el cliente del proyecto (robots.txt, ritmo y hosts permitidos)."""
 
 import datetime as dt
+import json
 import re
 
 import lxml.html
@@ -19,6 +20,7 @@ MARCA_AVISO = re.compile(r"Aviso N°(\d+)\s+(AMARILLO|NARANJA|ROJO)\s+")
 ENLACE_AVISO = re.compile(
     r'p=aviso-meteorologico-(vigente|detalle)&(?:amp;)?a=(\d{4})&(?:amp;)?b=(\d+)[^"]*">\s*(\d+)\s*(?:\(|<)'
 )
+FILAS_AVISO = re.compile(r"var AVMET_FILAS\s*=\s*(\[.*?\]\]);", re.S)
 CORTES_INDECI = ("Imprimir", "Compartir", "Documentos", "Noticias relacionadas", "Descargar", "Ir al inicio")
 
 
@@ -73,9 +75,22 @@ def leer_avisos(texto, enlaces, url):
     return [a for a in avisos.values() if a["inicio"] and a["fin"]]
 
 
+def filas_aviso(lista):
+    """(página, año, código, número) de cada aviso de la lista del Senamhi.
+
+    Desde fines de noviembre de 2026 la tabla se arma en el navegador con la variable AVMET_FILAS
+    ([estado, código, año, título, número, ...]); antes venía como enlaces en el HTML.
+    """
+    m = FILAS_AVISO.search(lista)
+    if not m:
+        return ENLACE_AVISO.findall(lista)
+    filas = json.loads(m.group(1))
+    return [("vigente" if f[0] else "detalle", str(f[2]), str(f[1]), str(f[4])) for f in filas]
+
+
 def avisos(cliente, anio):
     lista = cliente.get(config.URL_SENAMHI + "?p=aviso-meteorologico").text
-    filas = [x for x in ENLACE_AVISO.findall(lista) if int(x[1]) == anio]
+    filas = [x for x in filas_aviso(lista) if int(x[1]) == anio]
     if not filas:
         raise ValueError("la tabla de avisos del Senamhi no trae filas del año")
     enlaces = {
